@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ministry Dashboard – NLTSDP</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .india-flag-stripe {
+            height: 4px;
+            background: linear-gradient(90deg, #FF9933 33%, #fff 33% 66%, #138808 66%);
+        }
+
+        .national-stat {
+            background: linear-gradient(135deg, var(--bg-card2), var(--bg-card));
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .national-stat:hover {
+            border-color: rgba(255, 153, 51, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .ns-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FF9933, #FFFFFF, #138808);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ns-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .map-placeholder {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .state-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .state-name {
+            width: 120px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .state-bar-inner {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .state-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF9933, #ef4444);
+            border-radius: 4px;
+        }
+
+        .state-score {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            width: 50px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+    <div class="india-flag-stripe"></div>
+    <div class="toast-container" id="toastContainer"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="nav-brand">
+                <div class="brand-icon"><svg viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="20" fill="url(#mg1)" />
+                        <path d="M12 28L16 14H18L14 28H12Z" fill="white" />
+                        <path d="M22 14H28L24 22H28L20 32L22 24H18L22 14Z" fill="white" opacity="0.8" />
+                        <defs>
+                            <linearGradient id="mg1" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#FF9933" />
+                                <stop offset="50%" stop-color="#fff" />
+                                <stop offset="100%" stop-color="#138808" />
+                            </linearGradient>
+                        </defs>
+                    </svg></div>
+                <div class="brand-text"><span class="brand-name"
+                        style="background:linear-gradient(135deg,#FF9933,#138808);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">NLTSDP</span><span
+                        class="brand-tagline">Ministry Dashboard</span></div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">National Overview</div>
+            <a class="sidebar-link active" onclick="showSection('overview')">🇮🇳 National Overview</a>
+            <a class="sidebar-link" onclick="showSection('institutes')">🏛️ All Institutes</a>
+            <a class="sidebar-link" onclick="showSection('performance')">📊 National Analytics</a>
+            <a class="sidebar-link" onclick="showSection('states')">🗺️ State-wise Data</a>
+            <a class="sidebar-link" onclick="showSection('compliance')">📋 Compliance Monitor</a>
+            <a class="sidebar-link" onclick="showSection('budget')">💰 National Budget</a>
+            <a class="sidebar-link" onclick="showSection('policy')">📜 Policy Management</a>
+            <a class="sidebar-link" onclick="showSection('reports')">📑 National Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-avatar" style="background:linear-gradient(135deg,#FF9933,#138808)">AV</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">Dr. Arun Verma</div>
+                    <div class="sidebar-user-role">Ministry of Education, GoI</div>
+                </div>
+                <button class="sidebar-logout" onclick="window.location.href='../index.html'"><svg viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg></button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header class="topbar">
+            <button onclick="document.getElementById('sidebar').classList.toggle('open')"
+                style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px;"><svg
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg></button>
+            <div class="topbar-title" id="pageTitle">🇮🇳 National Overview</div>
+            <div style="flex:1;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;color:var(--text-dim)">Ministry of Education | Government of India | NLTSDP
+                    v2.0</span>
+            </div>
+            <div class="topbar-actions">
+                <div class="topbar-icon-btn">🔔<span class="notif-dot"></span></div>
+                <div class="topbar-avatar" style="background:linear-gradient(135deg,#FF9933,#138808)">AV</div>
+            </div>
+        </header>
+        <main class="page-content">
+
+            <!-- NATIONAL OVERVIEW -->
+            <section id="section-overview" class="tab-content active">
+                <div class="page-header">
+                    <h1>🇮🇳 National Lab Training Dashboard</h1>
+                    <p>Ministry of Education · NLTSDP · Aggregated data from all 487 member institutes across India</p>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:28px;"
+                    id="nationalStats"></div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Top Performing Institutes</h3><button class="see-all"
+                                onclick="showSection('institutes')">View All</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Institute</th>
+                                    <th>State</th>
+                                    <th>Students</th>
+                                    <th>Avg Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topInstitutes"></tbody>
+                        </table>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>National KPIs</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:14px;padding:8px 0;" id="nationalKPIs"></div>
+                    </div>
+                </div>
+                <div class="cards-grid" style="margin-top:20px;">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Branch-wise Enrollment</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;padding:4px 0;" id="branchEnroll"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Recent National Announcements</h3>
+                        </div>
+                        <div id="natAnnouncements"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ALL INSTITUTES -->
+            <section id="section-institutes" class="tab-content">
+                <div class="page-header">
+                    <h1>All Member Institutes</h1>
+                    <p>487 institutes registered on NLTSDP across India</p>
+                </div>
+                <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                    <select class="form-select" style="width:auto;">
+                        <option>All States</option>
+                        <option>Maharashtra</option>
+                        <option>Karnataka</option>
+                        <option>Tamil Nadu</option>
+                        <option>Delhi</option>
+                        <option>Rajasthan</option>
+                    </select>
+                    <select class="form-select" style="width:auto;">
+                        <option>All Types</option>
+                        <option>IIT</option>
+                        <option>NIT</option>
+                        <option>Private University</option>
+                        <option>State University</option>
+                    </select>
+                    <input type="text" class="form-input" placeholder="Search institute..." style="max-width:260px;">
+                    <button class="btn-sm btn-primary-sm" style="padding:10px 20px;"
+                        onclick="showToast('Exported','Institute list exported','success')">⬇ Export</button>
+                </div>
+                <div class="dash-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Institute Name</th>
+                                <th>State</th>
+                                <th>Type</th>
+                                <th>Students</th>
+                                <th>Avg Score</th>
+                                <th>Compliance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="institutesTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- NATIONAL ANALYTICS -->
+            <section id="section-performance" class="tab-content">
+                <div class="page-header">
+                    <h1>National Performance Analytics</h1>
+                    <p>Aggregated lab performance data from across India</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(255,153,51,0.15)">📊</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#FF9933">79.2</div>
+                            <div class="sw-label">National Avg Score</div>
+                            <div class="sw-change up">↑ 2.1 pts vs 2023</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(19,136,8,0.15)">✅</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#138808">91%</div>
+                            <div class="sw-label">National Pass Rate</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">🏆</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">4.25L</div>
+                            <div class="sw-label">Total Certificates</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">⏱️</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1">12.4M</div>
+                            <div class="sw-label">Lab Hours Completed</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>National Score Trend (2019-2024)</h3>
+                        </div>
+                        <div class="chart-area" id="natChart" style="height:180px;"></div>
+                        <div class="chart-labels" id="natChartLabels"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Performance by Branch</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;padding:8px 0;" id="branchPerf"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STATE-WISE -->
+            <section id="section-states" class="tab-content">
+                <div class="page-header">
+                    <h1>State-wise Performance</h1>
+                    <p>Lab performance data aggregated by state</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>State Performance Rankings</h3>
+                        </div>
+                        <div id="stateRankings"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>State Statistics</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>State</th>
+                                    <th>Institutes</th>
+                                    <th>Students</th>
+                                    <th>Avg Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stateTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COMPLIANCE -->
+            <section id="section-compliance" class="tab-content">
+                <div class="page-header">
+                    <h1>National Compliance Monitoring</h1>
+                    <p>AICTE, UGC, and Ministry compliance across all institutes</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">✅</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">456</div>
+                            <div class="sw-label">Fully Compliant</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(245,158,11,0.15)">⚠️</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#f59e0b">24</div>
+                            <div class="sw-label">Pending Review</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(239,68,68,0.15)">❌</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#ef4444">7</div>
+                            <div class="sw-label">Non-Compliant</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">📊</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">93.6%</div>
+                            <div class="sw-label">Compliance Rate</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-header">
+                        <h3>Compliance Status by Institute Type</h3>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Total</th>
+                                <th>Compliant</th>
+                                <th>Pending</th>
+                                <th>Non-Compliant</th>
+                                <th>Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complianceTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- BUDGET -->
+            <section id="section-budget" class="tab-content">
+                <div class="page-header">
+                    <h1>National Budget Tracking</h1>
+                    <p>Ministry of Education allocated funds for NLTSDP</p>
+                </div>
+                <div
+                    style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px;">
+                    <div class="national-stat">
+                        <div class="ns-value">₹840Cr</div>
+                        <div class="ns-label">Total FY24 Budget</div>
+                    </div>
+                    <div class="national-stat">
+                        <div class="ns-value">₹612Cr</div>
+                        <div class="ns-label">Disbursed (72.8%)</div>
+                    </div>
+                    <div class="national-stat">
+                        <div class="ns-value">₹228Cr</div>
+                        <div class="ns-label">Remaining</div>
+                    </div>
+                    <div class="national-stat">
+                        <div class="ns-value">+18%</div>
+                        <div class="ns-label">vs FY23 Budget</div>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Budget by Category</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:14px;padding:8px 0;">
+                            <div>
+                                <div
+                                    style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                                    <span>Lab Infrastructure Upgrade</span><span style="font-weight:700">₹310Cr
+                                        (37%)</span></div>
+                                <div class="lab-progress-bar" style="height:10px;">
+                                    <div class="lab-progress-fill"
+                                        style="width:74%;background:linear-gradient(90deg,#0ea5e9,#6366f1)"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                                    <span>Digital Lab Platform (NLTSDP)</span><span style="font-weight:700">₹180Cr
+                                        (21%)</span></div>
+                                <div class="lab-progress-bar" style="height:10px;">
+                                    <div class="lab-progress-fill"
+                                        style="width:85%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                                    <span>Faculty Training</span><span style="font-weight:700">₹120Cr (14%)</span></div>
+                                <div class="lab-progress-bar" style="height:10px;">
+                                    <div class="lab-progress-fill"
+                                        style="width:65%;background:linear-gradient(90deg,#f59e0b,#f97316)"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                                    <span>Equipment Procurement</span><span style="font-weight:700">₹230Cr (27%)</span>
+                                </div>
+                                <div class="lab-progress-bar" style="height:10px;">
+                                    <div class="lab-progress-fill"
+                                        style="width:58%;background:linear-gradient(90deg,#8b5cf6,#ec4899)"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>State-wise Fund Disbursement</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>State</th>
+                                    <th>Allocated</th>
+                                    <th>Released</th>
+                                    <th>% Used</th>
+                                </tr>
+                            </thead>
+                            <tbody id="budgetStateTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- POLICY -->
+            <section id="section-policy" class="tab-content">
+                <div class="page-header">
+                    <h1>Policy Management</h1>
+                    <p>National Education Policy implementation and monitoring</p>
+                </div>
+                <div class="lab-cards-grid">
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">📜</div>
+                            <div class="lab-card-title">NEP 2020 – Lab Component</div>
+                            <div class="lab-card-desc">National Education Policy 2020 lab curriculum integration status
+                                across all institutes</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#10b981">✓ 94% institutes aligned</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Viewing','NEP compliance details opened','info')">View
+                                Details</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">🔬</div>
+                            <div class="lab-card-title">Virtual Lab Policy</div>
+                            <div class="lab-card-desc">Ministry directive on virtual lab equivalence and assessment
+                                weightage policies</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#10b981">✓ Active – Circular 2023-15</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Viewing','Virtual lab policy opened','info')">View Circular</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">🏆</div>
+                            <div class="lab-card-title">NLTSDP Certificate Policy</div>
+                            <div class="lab-card-desc">Ministry-issued digital certificate validity, recognition, and
+                                employment linkage</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#f59e0b">⚙ Draft – Under Review</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Editing','Policy editor opened','info')">Edit Draft</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">📊</div>
+                            <div class="lab-card-title">NAAC Lab Assessment Integration</div>
+                            <div class="lab-card-desc">Integration of NLTSDP data with NAAC accreditation assessment
+                                framework</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#0ea5e9">ℹ In discussion with NAAC</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Viewing','NAAC policy details opened','info')">View Status</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- REPORTS -->
+            <section id="section-reports" class="tab-content">
+                <div class="page-header">
+                    <h1>National Reports</h1>
+                    <p>Generate and download national-level reports</p>
+                </div>
+                <div class="lab-cards-grid">
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">🇮🇳</div>
+                            <div class="lab-card-title">Annual National Report 2023-24</div>
+                            <div class="lab-card-desc">Comprehensive national lab education performance overview</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','National report being compiled','success')">Generate
+                                Report</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">🗺️</div>
+                            <div class="lab-card-title">State-wise Analysis Report</div>
+                            <div class="lab-card-desc">Comparative analysis of all 28 states across NLTSDP parameters
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','State report generated','success')">Generate</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">📈</div>
+                            <div class="lab-card-title">5-Year Growth Report</div>
+                            <div class="lab-card-desc">National trend analysis 2019-2024 for lab education progress
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','Trend report generated','success')">Generate</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">📋</div>
+                            <div class="lab-card-title">Compliance Summary Report</div>
+                            <div class="lab-card-desc">Regulatory compliance status of all 487 member institutes</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','Compliance report ready','success')">Generate</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">🏆</div>
+                            <div class="lab-card-title">Certificate Issuance Report</div>
+                            <div class="lab-card-desc">Analysis of 4.25 lakh certificates issued under NLTSDP</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','Certificate report generated','success')">Generate</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">💰</div>
+                            <div class="lab-card-title">National Budget Utilization Report</div>
+                            <div class="lab-card-desc">FY24 budget disbursement and utilization across all nodal
+                                agencies</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','Budget report ready for CAG','success')">Generate</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+            const s = document.getElementById('section-' + id); if (s) { s.classList.add('active'); initSection(id); }
+            document.getElementById('pageTitle').textContent = '🇮🇳 ' + id.charAt(0).toUpperCase() + id.slice(1);
+        }
+        function showToast(title, text, type = 'info') {
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            const el = document.createElement('div'); el.className = `toast ${type}`;
+            el.innerHTML = `<div class="toast-icon">${icons[type]}</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-text">${text}</div></div><button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+            document.getElementById('toastContainer').appendChild(el); setTimeout(() => el.remove(), 4000);
+        }
+
+        const institutes = [
+            { name: 'IIT Bombay', state: 'Maharashtra', type: 'IIT', students: 12400, score: 88.4, compliance: 'Compliant' },
+            { name: 'IIT Delhi', state: 'Delhi', type: 'IIT', students: 11800, score: 87.9, compliance: 'Compliant' },
+            { name: 'IIT Madras', state: 'Tamil Nadu', type: 'IIT', students: 12200, score: 89.1, compliance: 'Compliant' },
+            { name: 'NIT Warangal', state: 'Telangana', type: 'NIT', students: 8400, score: 84.2, compliance: 'Compliant' },
+            { name: 'VIT Vellore', state: 'Tamil Nadu', type: 'Private', students: 22000, score: 82.7, compliance: 'Compliant' },
+            { name: 'BITS Pilani', state: 'Rajasthan', type: 'Deemed', students: 6800, score: 86.3, compliance: 'Compliant' },
+            { name: 'Anna University', state: 'Tamil Nadu', type: 'State', students: 18000, score: 79.8, compliance: 'Pending' },
+            { name: 'Mumbai University', state: 'Maharashtra', type: 'State', students: 25000, score: 74.2, compliance: 'Compliant' },
+        ];
+        const states = [
+            { name: 'Maharashtra', institutes: 58, students: 145000, score: 81.2 },
+            { name: 'Tamil Nadu', institutes: 72, students: 178000, score: 83.4 },
+            { name: 'Karnataka', institutes: 64, students: 156000, score: 82.7 },
+            { name: 'Uttar Pradesh', institutes: 82, students: 198000, score: 74.1 },
+            { name: 'Rajasthan', institutes: 45, students: 112000, score: 77.6 },
+            { name: 'Gujarat', institutes: 51, students: 128000, score: 79.3 },
+            { name: 'West Bengal', institutes: 43, students: 108000, score: 78.5 },
+            { name: 'Telangana', institutes: 52, students: 130000, score: 80.9 },
+        ];
+
+        function initSection(id) {
+            if (id === 'overview') {
+                const ns = document.getElementById('nationalStats');
+                if (ns) ns.innerHTML = [
+                    { v: '4.87L', l: 'Students Enrolled', c: '#FF9933' },
+                    { v: '487', l: 'Member Institutes', c: '#138808' },
+                    { v: '12,400', l: 'Total Labs on Portal', c: '#0ea5e9' },
+                    { v: '79.2', l: 'National Avg Score', c: '#6366f1' },
+                    { v: '4.25L', l: 'Certs Issued', c: '#f59e0b' },
+                    { v: '28', l: 'States Covered', c: '#10b981' },
+                    { v: '11', l: 'UTs Covered', c: '#ec4899' },
+                    { v: '₹840Cr', l: 'FY24 Budget', c: '#ef4444' },
+                ].map(s => `<div class="national-stat"><div style="font-family:'Outfit',sans-serif;font-size:32px;font-weight:900;color:${s.c}">${s.v}</div><div class="ns-label">${s.l}</div></div>`).join('');
+
+                const ti = document.getElementById('topInstitutes');
+                if (ti) ti.innerHTML = institutes.slice(0, 5).map((inst, i) => `<tr><td>${i + 1}</td><td>${inst.name}</td><td>${inst.state}</td><td>${inst.students.toLocaleString()}</td><td style="font-weight:700;color:#10b981">${inst.score}</td><td><span class="badge badge-easy">Compliant</span></td></tr>`).join('');
+
+                const nk = document.getElementById('nationalKPIs');
+                if (nk) nk.innerHTML = [
+                    { label: 'Overall Enrollment Target', val: '4.87L / 5L', pct: 97, col: '#10b981' },
+                    { label: 'Lab Completion Rate', val: '78%', pct: 78, col: '#0ea5e9' },
+                    { label: 'Certificate Issuance Rate', val: '87%', pct: 87, col: '#6366f1' },
+                    { label: 'Institute Compliance Rate', val: '93.6%', pct: 93, col: '#f59e0b' },
+                ].map(k => `<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:var(--text-muted)">${k.label}</span><span style="font-weight:700;color:${k.col}">${k.val}</span></div><div class="lab-progress-bar" style="height:7px;"><div class="lab-progress-fill" style="width:${k.pct}%;background:${k.col}"></div></div></div>`).join('');
+
+                const be = document.getElementById('branchEnroll');
+                if (be) be.innerHTML = [
+                    { b: 'CSE/IT', n: 128000, c: '#0ea5e9' }, { b: 'ECE', n: 98000, c: '#6366f1' },
+                    { b: 'ME', n: 76000, c: '#f59e0b' }, { b: 'CE', n: 58000, c: '#10b981' },
+                    { b: 'BT', n: 32000, c: '#ec4899' }, { b: 'Pharmacy', n: 45000, c: '#f97316' }
+                ].map(b => `<div style="display:flex;align-items:center;gap:12px;"><span style="width:80px;font-size:12px;font-weight:700;color:var(--text-muted)">${b.b}</span><div style="flex:1;height:7px;background:rgba(255,255,255,0.06);border-radius:4px;"><div style="width:${(b.n / 128000) * 100}%;height:100%;background:${b.c};border-radius:4px;"></div></div><span style="font-size:12px;font-weight:700;width:60px;text-align:right">${(b.n / 1000).toFixed(0)}K</span></div>`).join('');
+
+                const na = document.getElementById('natAnnouncements');
+                if (na) na.innerHTML = [
+                    { title: 'NLTSDP Annual Report 2023-24 Released', date: 'Feb 15, 2024' },
+                    { title: 'New Lab Addition Policy – Effective April 2024', date: 'Feb 10, 2024' },
+                    { title: 'Cyber Security Labs Mandatory from FY25', date: 'Feb 5, 2024' },
+                ].map(a => `<div class="notif-item"><div class="notif-icon" style="background:rgba(255,153,51,0.1)">📢</div><div class="notif-body"><div class="notif-title">${a.title}</div><div class="notif-time">${a.date}</div></div></div>`).join('');
+            }
+            if (id === 'institutes') {
+                const it = document.getElementById('institutesTable');
+                if (it) it.innerHTML = institutes.map((inst, i) => `<tr><td>${i + 1}</td><td>${inst.name}</td><td>${inst.state}</td><td>${inst.type}</td><td>${inst.students.toLocaleString()}</td><td style="font-weight:700;color:${inst.score >= 85 ? '#10b981' : '#f59e0b'}">${inst.score}</td><td><span class="badge badge-${inst.compliance === 'Compliant' ? 'easy' : 'pending'}">${inst.compliance}</span></td><td><button class="btn-sm btn-outline-sm" onclick="showToast('Viewing','${inst.name} details opened','info')">View</button></td></tr>`).join('');
+            }
+            if (id === 'performance') {
+                const nc = document.getElementById('natChart');
+                if (nc) {
+                    const scores = [71.2, 73.5, 75.1, 76.8, 77.9, 79.2]; const years = ['2019', '2020', '2021', '2022', '2023', '2024']; nc.innerHTML = scores.map((s, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="font-size:10px;color:var(--text-dim)">${s}</div><div style="height:${(s / 79.2) * 160}px;width:100%;background:linear-gradient(180deg,#FF9933,#138808);border-radius:4px 4px 0 0;"></div></div>`).join('');
+                    document.getElementById('natChartLabels').innerHTML = years.map(y => `<div class="chart-label">${y}</div>`).join('');
+                }
+                const bp = document.getElementById('branchPerf');
+                if (bp) bp.innerHTML = [
+                    { b: 'CSE', s: 83.2 }, { b: 'BT', s: 82.7 }, { b: 'ECE', s: 81.4 }, { b: 'Pharmacy', s: 80.9 }, { b: 'ME', s: 78.6 }, { b: 'CE', s: 76.4 }
+                ].map(b => `<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${b.b}</span><span style="font-weight:700">${b.s}</span></div><div class="lab-progress-bar" style="height:8px;"><div class="lab-progress-fill" style="width:${(b.s / 100) * 100}%"></div></div></div>`).join('');
+            }
+            if (id === 'states') {
+                const sr = document.getElementById('stateRankings');
+                if (sr) sr.innerHTML = states.map((s, i) => `<div class="state-bar"><span style="width:24px;font-size:12px;color:var(--text-dim);font-weight:700">${i + 1}</span><span class="state-name">${s.name}</span><div class="state-bar-inner"><div class="state-bar-fill" style="width:${(s.score / 86) * 100}%"></div></div><span class="state-score">${s.score}</span></div>`).join('');
+                const st = document.getElementById('stateTable');
+                if (st) st.innerHTML = states.map(s => `<tr><td>${s.name}</td><td>${s.institutes}</td><td>${s.students.toLocaleString()}</td><td style="font-weight:700;color:${s.score >= 80 ? '#10b981' : '#f59e0b'}">${s.score}</td></tr>`).join('');
+            }
+            if (id === 'compliance') {
+                const ct = document.getElementById('complianceTable');
+                if (ct) ct.innerHTML = [
+                    { cat: 'IITs', total: 23, comp: 23, pend: 0, non: 0, rate: '100%' },
+                    { cat: 'NITs', total: 31, comp: 30, pend: 1, non: 0, rate: '96.8%' },
+                    { cat: 'Private Universities', total: 248, comp: 228, pend: 16, non: 4, rate: '91.9%' },
+                    { cat: 'State Universities', total: 142, comp: 129, pend: 7, non: 6, rate: '90.8%' },
+                    { cat: 'Deemed Universities', total: 43, comp: 46, pend: 0, non: 7, rate: '86.0%' },
+                ].map(c => `<tr><td>${c.cat}</td><td>${c.total}</td><td style="color:#10b981;font-weight:700">${c.comp}</td><td style="color:#f59e0b">${c.pend}</td><td style="color:#ef4444">${c.non}</td><td style="font-weight:700">${c.rate}</td></tr>`).join('');
+            }
+            if (id === 'budget') {
+                const bst = document.getElementById('budgetStateTable');
+                if (bst) bst.innerHTML = [
+                    { state: 'Maharashtra', alloc: '₹98Cr', released: '₹74Cr', pct: 75 },
+                    { state: 'Tamil Nadu', alloc: '₹112Cr', released: '₹85Cr', pct: 76 },
+                    { state: 'Karnataka', alloc: '₹94Cr', released: '₹68Cr', pct: 72 },
+                    { state: 'UP', alloc: '₹128Cr', released: '₹87Cr', pct: 68 },
+                    { state: 'Rajasthan', alloc: '₹72Cr', released: '₹48Cr', pct: 67 },
+                ].map(b => `<tr><td>${b.state}</td><td>${b.alloc}</td><td>${b.released}</td><td style="font-weight:700;color:${b.pct >= 75 ? '#10b981' : '#f59e0b'}">${b.pct}%</td></tr>`).join('');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => initSection('overview'));
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institute Admin Dashboard – NLTSDP</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body class="dashboard-body">
+    <div class="toast-container" id="toastContainer"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="nav-brand">
+                <div class="brand-icon"><svg viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="20" fill="url(#ag1)" />
+                        <path d="M12 28L16 14H18L14 28H12Z" fill="white" />
+                        <path d="M22 14H28L24 22H28L20 32L22 24H18L22 14Z" fill="white" opacity="0.8" />
+                        <defs>
+                            <linearGradient id="ag1" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#f59e0b" />
+                                <stop offset="100%" stop-color="#ef4444" />
+                            </linearGradient>
+                        </defs>
+                    </svg></div>
+                <div class="brand-text"><span class="brand-name"
+                        style="background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">NLTSDP</span><span
+                        class="brand-tagline">Admin Portal</span></div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Administration</div>
+            <a class="sidebar-link active" onclick="showSection('overview')">🏛️ Institute Overview</a>
+            <a class="sidebar-link" onclick="showSection('departments')">🏢 Departments</a>
+            <a class="sidebar-link" onclick="showSection('enrollment')">👨‍🎓 Student Enrollment</a>
+            <a class="sidebar-link" onclick="showSection('faculty')">👨‍🏫 Faculty Management</a>
+            <a class="sidebar-link" onclick="showSection('infrastructure')">🔬 Lab Infrastructure</a>
+            <a class="sidebar-link" onclick="showSection('budget')">💰 Budget Allocation</a>
+            <a class="sidebar-link" onclick="showSection('compliance')">📋 Compliance Reports</a>
+            <a class="sidebar-link" onclick="showSection('annual')">📊 Annual Reports</a>
+            <a class="sidebar-link" onclick="showSection('announcements')">📢 Announcements</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">MP</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">Prof. Meena Patel</div>
+                    <div class="sidebar-user-role">Institute Admin · IIT Bombay</div>
+                </div>
+                <button class="sidebar-logout" onclick="window.location.href='../index.html'"><svg viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg></button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header class="topbar">
+            <button onclick="document.getElementById('sidebar').classList.toggle('open')"
+                style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px;"><svg
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg></button>
+            <div class="topbar-title" id="pageTitle">Institute Overview</div>
+            <div class="topbar-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                </svg><input type="text" placeholder="Search..."></div>
+            <div class="topbar-actions">
+                <div class="topbar-icon-btn">🔔<span class="notif-dot"></span></div>
+                <div class="topbar-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">MP</div>
+            </div>
+        </header>
+        <main class="page-content">
+
+            <!-- OVERVIEW -->
+            <section id="section-overview" class="tab-content active">
+                <div class="page-header">
+                    <h1>IIT Bombay – Institute Dashboard 🏛️</h1>
+                    <p>Academic Year 2023-24 · AICTE Accredited · NLTSDP Member Institute</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">👨‍🎓</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">3,200</div>
+                            <div class="sw-label">Total Students</div>
+                            <div class="sw-change up">↑ 4.2% YoY</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">👨‍🏫</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">280</div>
+                            <div class="sw-label">Faculty Members</div>
+                            <div class="sw-change">12 departments</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">🏢</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1">12</div>
+                            <div class="sw-label">Departments</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(245,158,11,0.15)">🔬</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#f59e0b">145</div>
+                            <div class="sw-label">Lab Facilities</div>
+                            <div class="sw-change">NLTSDP Integrated</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(6,182,212,0.15)">📊</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#06b6d4">76.4%</div>
+                            <div class="sw-label">Lab Utilization</div>
+                            <div class="sw-change up">Above 70% target</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(239,68,68,0.15)">🏆</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#ef4444">2,847</div>
+                            <div class="sw-label">Certs Issued</div>
+                            <div class="sw-change">This AY</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Department Performance</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Students</th>
+                                    <th>Faculty</th>
+                                    <th>Labs</th>
+                                    <th>Avg Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deptTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Quick Actions</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            <button class="btn-sm btn-primary-sm" style="padding:12px;"
+                                onclick="showSection('enrollment')">+ Enroll Students</button>
+                            <button class="btn-sm btn-outline-sm" style="padding:12px;"
+                                onclick="showSection('faculty')">+ Add Faculty Member</button>
+                            <button class="btn-sm btn-outline-sm" style="padding:12px;"
+                                onclick="showSection('compliance')">📋 Generate Compliance Report</button>
+                            <button class="btn-sm btn-outline-sm" style="padding:12px;"
+                                onclick="showSection('announcements')">📢 Post Announcement</button>
+                            <button class="btn-sm btn-outline-sm" style="padding:12px;"
+                                onclick="showSection('budget')">💰 View Budget Status</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DEPARTMENTS -->
+            <section id="section-departments" class="tab-content">
+                <div class="page-header">
+                    <h1>Department Management</h1>
+                    <p>All 12 departments at IIT Bombay</p>
+                </div>
+                <div class="lab-cards-grid" id="deptCards"></div>
+            </section>
+
+            <!-- ENROLLMENT -->
+            <section id="section-enrollment" class="tab-content">
+                <div class="page-header">
+                    <h1>Student Enrollment Management</h1>
+                    <p>Manage all student enrollments across departments</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Enroll New Student</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <input type="text" class="form-input" placeholder="Full Name">
+                                <input type="email" class="form-input" placeholder="Email Address">
+                                <input type="text" class="form-input" placeholder="Phone Number">
+                                <select class="form-select">
+                                    <option>Select Department</option>
+                                    <option>CSE</option>
+                                    <option>ECE</option>
+                                    <option>ME</option>
+                                    <option>CE</option>
+                                    <option>Pharmacy</option>
+                                </select>
+                                <select class="form-select">
+                                    <option>Select Year</option>
+                                    <option>Year 1</option>
+                                    <option>Year 2</option>
+                                    <option>Year 3</option>
+                                    <option>Year 4</option>
+                                </select>
+                                <select class="form-select">
+                                    <option>Select Semester</option>
+                                    <option>SEM 1</option>
+                                    <option>SEM 2</option>
+                                </select>
+                            </div>
+                            <button class="btn-sm btn-primary-sm" style="padding:12px;"
+                                onclick="showToast('Enrolled','Student enrolled successfully','success')">+ Enroll
+                                Student</button>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Enrollment Statistics</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;" id="enrollStats"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FACULTY -->
+            <section id="section-faculty" class="tab-content">
+                <div class="page-header">
+                    <h1>Faculty Management</h1>
+                    <p>Manage faculty assignments across departments</p>
+                </div>
+                <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                    <button class="btn-sm btn-primary-sm" style="padding:10px 20px;"
+                        onclick="showToast('Creating','Faculty creation form opened','info')">+ Add Faculty</button>
+                    <button class="btn-sm btn-outline-sm" style="padding:10px 20px;"
+                        onclick="showToast('Exported','Faculty list exported','success')">⬇ Export List</button>
+                </div>
+                <div class="dash-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Designation</th>
+                                <th>Department</th>
+                                <th>Labs Managed</th>
+                                <th>Students</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- INFRASTRUCTURE -->
+            <section id="section-infrastructure" class="tab-content">
+                <div class="page-header">
+                    <h1>Lab Infrastructure Tracking</h1>
+                    <p>Equipment, maintenance, and facility management</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">✅</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">132</div>
+                            <div class="sw-label">Operational Labs</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(245,158,11,0.15)">🔧</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#f59e0b">8</div>
+                            <div class="sw-label">Under Maintenance</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(239,68,68,0.15)">⚠️</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#ef4444">5</div>
+                            <div class="sw-label">Equipment Issues</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">💻</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">2,450</div>
+                            <div class="sw-label">Equipment Items</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-header">
+                        <h3>Lab Status Overview</h3>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Lab Name</th>
+                                <th>Department</th>
+                                <th>Capacity</th>
+                                <th>Equipment</th>
+                                <th>Last Maintained</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="infraTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- BUDGET -->
+            <section id="section-budget" class="tab-content">
+                <div class="page-header">
+                    <h1>Budget Allocation</h1>
+                    <p>Lab-wise expenditure tracking and financial overview</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">💰</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">₹4.2Cr</div>
+                            <div class="sw-label">Total Budget AY24</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">📊</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">₹2.8Cr</div>
+                            <div class="sw-label">Utilized (67%)</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">💡</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1">₹1.4Cr</div>
+                            <div class="sw-label">Remaining</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(245,158,11,0.15)">📈</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#f59e0b">+12%</div>
+                            <div class="sw-label">vs Last Year</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-header">
+                        <h3>Department-wise Budget</h3>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Allocated</th>
+                                <th>Spent</th>
+                                <th>Remaining</th>
+                                <th>% Used</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budgetTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- COMPLIANCE -->
+            <section id="section-compliance" class="tab-content">
+                <div class="page-header">
+                    <h1>Compliance Reports</h1>
+                    <p>AICTE, UGC, and Ministry regulatory compliance</p>
+                </div>
+                <div class="lab-cards-grid">
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">✅</div>
+                            <div class="lab-card-title">AICTE Compliance 2023-24</div>
+                            <div class="lab-card-desc">Annual statutory compliance details for AICTE</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#10b981">✓ Compliant – Submitted</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Viewing','AICTE report opened','info')">View Report</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">📋</div>
+                            <div class="lab-card-title">Lab Safety Compliance</div>
+                            <div class="lab-card-desc">Equipment safety, emergency protocols, biosafety guidelines</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#10b981">✓ Passed – Dec 2023</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Viewing','Safety report opened','info')">View Report</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">🏛️</div>
+                            <div class="lab-card-title">NLTSDP Portal Compliance</div>
+                            <div class="lab-card-desc">Ministry of Education portal integration compliance</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#10b981">✓ Active – 98.7% uptime</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Viewing','Ministry report opened','info')">View Report</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">⚠️</div>
+                            <div class="lab-card-title">Data Privacy Compliance</div>
+                            <div class="lab-card-desc">IT Act compliance, data protection, student data security</div>
+                            <div class="lab-meta">
+                                <div class="lab-meta-item" style="color:#f59e0b">⚙ Renewal Due – Apr 2024</div>
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Renewing','Compliance renewal initiated','info')">Renew Now</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANNUAL REPORTS -->
+            <section id="section-annual" class="tab-content">
+                <div class="page-header">
+                    <h1>Annual Reports</h1>
+                    <p>Statistical data and performance summaries</p>
+                </div>
+                <div class="lab-cards-grid">
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">📊</div>
+                            <div class="lab-card-title">Annual Performance Report 2023-24</div>
+                            <div class="lab-card-desc">Comprehensive lab performance, student outcomes, and faculty
+                                achievements</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','Annual report being generated','success')">Generate
+                                PDF</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">📈</div>
+                            <div class="lab-card-title">5-Year Trend Analysis</div>
+                            <div class="lab-card-desc">2019-2024 comparative analysis of lab usage and student
+                                performance</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','Trend report generated','success')">Generate</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px">🏆</div>
+                            <div class="lab-card-title">Placement & Achievement Report</div>
+                            <div class="lab-card-desc">Student placement, certifications, and industry achievements
+                            </div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generating','Placement report generated','success')">Generate</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENTS -->
+            <section id="section-announcements" class="tab-content">
+                <div class="page-header">
+                    <h1>Institute Announcements</h1>
+                    <p>Post announcements to all students and faculty</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Post New Announcement</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <input type="text" class="form-input" placeholder="Announcement Title" id="annTitle">
+                            <select class="form-select">
+                                <option>All Institute</option>
+                                <option>Students Only</option>
+                                <option>Faculty Only</option>
+                                <option>CSE Department</option>
+                                <option>Pharmacy Department</option>
+                            </select>
+                            <select class="form-select">
+                                <option>General</option>
+                                <option>Exam Alert</option>
+                                <option>Holiday Notice</option>
+                                <option>Lab Update</option>
+                                <option>Urgent</option>
+                            </select>
+                            <textarea class="form-textarea" placeholder="Write your announcement..."
+                                id="annBody"></textarea>
+                            <button class="btn-sm btn-primary-sm" style="padding:12px;" onclick="postAnn()">📢 Post
+                                Announcement</button>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Recent Announcements</h3>
+                        </div>
+                        <div id="recentAnn"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+            const s = document.getElementById('section-' + id);
+            if (s) { s.classList.add('active'); initSection(id); }
+            document.getElementById('pageTitle').textContent = id.charAt(0).toUpperCase() + id.slice(1);
+        }
+        function showToast(title, text, type = 'info') {
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `<div class="toast-icon">${icons[type]}</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-text">${text}</div></div><button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+            document.getElementById('toastContainer').appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+        function postAnn() { const t = document.getElementById('annTitle').value; const b = document.getElementById('annBody').value; if (!t || !b) { showToast('Error', 'Fill in all fields', 'error'); return; } showToast('Posted', 'Announcement sent to institute', 'success'); document.getElementById('annTitle').value = ''; document.getElementById('annBody').value = ''; }
+
+        const depts = [
+            { name: 'CSE', students: 480, faculty: 38, labs: 24, score: 85.2, status: 'Excellent' },
+            { name: 'ECE', students: 420, faculty: 35, labs: 20, score: 82.7, status: 'Good' },
+            { name: 'ME', students: 380, faculty: 32, labs: 18, score: 80.1, status: 'Good' },
+            { name: 'CE', students: 360, faculty: 28, labs: 16, score: 78.4, status: 'Average' },
+            { name: 'ChemE', students: 280, faculty: 22, labs: 14, score: 81.3, status: 'Good' },
+            { name: 'BME', students: 240, faculty: 20, labs: 14, score: 83.5, status: 'Good' },
+            { name: 'BT', students: 200, faculty: 18, labs: 20, score: 84.9, status: 'Excellent' },
+            { name: 'IT', students: 320, faculty: 26, labs: 18, score: 86.1, status: 'Excellent' },
+            { name: 'Pharmacy', students: 280, faculty: 24, labs: 16, score: 83.2, status: 'Good' },
+            { name: 'AE', students: 180, faculty: 16, labs: 14, score: 79.8, status: 'Average' },
+            { name: 'AU', students: 160, faculty: 14, labs: 12, score: 78.9, status: 'Average' },
+            { name: 'EE', students: 220, faculty: 20, labs: 14, score: 81.7, status: 'Good' },
+        ];
+
+        function initSection(id) {
+            if (id === 'overview') {
+                const dt = document.getElementById('deptTable');
+                if (dt) dt.innerHTML = depts.slice(0, 8).map(d => `<tr><td>${d.name}</td><td>${d.students}</td><td>${d.faculty}</td><td>${d.labs}</td><td style="color:${d.score >= 85 ? '#10b981' : '#f59e0b'};font-weight:700">${d.score}</td><td><span class="badge badge-${d.status === 'Excellent' ? 'easy' : d.status === 'Good' ? 'medium' : 'pending'}">${d.status}</span></td></tr>`).join('');
+            }
+            if (id === 'departments') {
+                const dc = document.getElementById('deptCards');
+                if (dc) dc.innerHTML = depts.map(d => `<div class="lab-card"><div class="lab-card-body"><div class="lab-card-title">${d.name} Department</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;"><div style="background:rgba(14,165,233,0.1);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#0ea5e9">${d.students}</div><div style="font-size:10px;color:var(--text-muted)">Students</div></div><div style="background:rgba(16,185,129,0.1);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#10b981">${d.faculty}</div><div style="font-size:10px;color:var(--text-muted)">Faculty</div></div><div style="background:rgba(99,102,241,0.1);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#6366f1">${d.labs}</div><div style="font-size:10px;color:var(--text-muted)">Labs</div></div><div style="background:rgba(245,158,11,0.1);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#f59e0b">${d.score}</div><div style="font-size:10px;color:var(--text-muted)">Avg Score</div></div></div></div><div class="lab-card-footer"><button class="btn-sm btn-primary-sm" onclick="showToast('Opening','${d.name} dept details opened','info')">View Details</button></div></div>`).join('');
+            }
+            if (id === 'enrollment') {
+                const es = document.getElementById('enrollStats');
+                if (es) es.innerHTML = depts.slice(0, 6).map(d => `<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${d.name}</span><span style="font-weight:700">${d.students} students</span></div><div class="lab-progress-bar" style="height:6px;"><div class="lab-progress-fill" style="width:${(d.students / 480) * 100}%"></div></div></div>`).join('');
+            }
+            if (id === 'faculty') {
+                const ft = document.getElementById('facultyTable');
+                if (ft) ft.innerHTML = [
+                    { name: 'Dr. Rajesh Kumar', desig: 'Assoc. Prof.', dept: 'CSE', labs: 6, stu: 240, active: true },
+                    { name: 'Prof. Sunita Sharma', desig: 'Professor', dept: 'ECE', labs: 5, stu: 200, active: true },
+                    { name: 'Dr. Anil Gupta', desig: 'Asst. Prof.', dept: 'ME', labs: 4, stu: 180, active: true },
+                    { name: 'Prof. Kavita Nair', desig: 'Assoc. Prof.', dept: 'BT', labs: 7, stu: 120, active: true },
+                    { name: 'Dr. Ramesh Patel', desig: 'Professor', dept: 'Pharmacy', labs: 5, stu: 140, active: false },
+                ].map((f, i) => `<tr><td>${i + 1}</td><td>${f.name}</td><td>${f.desig}</td><td>${f.dept}</td><td>${f.labs}</td><td>${f.stu}</td><td><span class="badge badge-${f.active ? 'easy' : 'hard'}">${f.active ? 'Active' : 'On Leave'}</span></td><td><button class="btn-sm btn-outline-sm" onclick="showToast('Viewing','${f.name} profile opened','info')">View</button></td></tr>`).join('');
+            }
+            if (id === 'infrastructure') {
+                const it = document.getElementById('infraTable');
+                if (it) it.innerHTML = [
+                    { name: 'Programming Lab A (CSE)', dept: 'CSE', cap: 40, equip: '42 PCs, Servers', maint: 'Jan 2024', status: 'Operational' },
+                    { name: 'Electronics Lab B (ECE)', dept: 'ECE', cap: 35, equip: 'Oscilloscopes, Signal Gen', maint: 'Dec 2023', status: 'Operational' },
+                    { name: 'Mechanical Workshop (ME)', dept: 'ME', cap: 30, equip: 'CNC, Lathe, Milling', maint: 'Feb 2024', status: 'Operational' },
+                    { name: 'Biotech Research Lab (BT)', dept: 'BT', cap: 25, equip: 'PCR, Centrifuge, HPLC', maint: 'Jan 2024', status: 'Maintenance' },
+                    { name: 'Pharmacy Analysis Lab', dept: 'Pharmacy', cap: 28, equip: 'HPLC, Spectrophotometer', maint: 'Feb 2024', status: 'Operational' },
+                ].map(l => `<tr><td>${l.name}</td><td>${l.dept}</td><td>${l.cap}</td><td>${l.equip}</td><td>${l.maint}</td><td><span class="badge badge-${l.status === 'Operational' ? 'easy' : 'pending'}">${l.status}</span></td><td><button class="btn-sm btn-outline-sm" onclick="showToast('Schedule','Maintenance scheduled','success')">Maintain</button></td></tr>`).join('');
+            }
+            if (id === 'budget') {
+                const bt = document.getElementById('budgetTable');
+                if (bt) bt.innerHTML = [
+                    { dept: 'CSE', alloc: '₹65L', spent: '₹48L', rem: '₹17L', pct: 74, stat: 'On Track' },
+                    { dept: 'ECE', alloc: '₹58L', spent: '₹41L', rem: '₹17L', pct: 71, stat: 'On Track' },
+                    { dept: 'ME', alloc: '₹70L', spent: '₹55L', rem: '₹15L', pct: 79, stat: 'On Track' },
+                    { dept: 'BT', alloc: '₹45L', spent: '₹38L', rem: '₹7L', pct: 84, stat: 'Near Limit' },
+                    { dept: 'Pharmacy', alloc: '₹40L', spent: '₹22L', rem: '₹18L', pct: 55, stat: 'Under Budget' },
+                ].map(b => `<tr><td>${b.dept}</td><td>${b.alloc}</td><td>${b.spent}</td><td>${b.rem}</td><td style="font-weight:700;color:${b.pct > 80 ? '#ef4444' : b.pct > 65 ? '#f59e0b' : '#10b981'}">${b.pct}%</td><td><span class="badge badge-${b.pct > 80 ? 'hard' : b.pct > 65 ? 'medium' : 'easy'}">${b.stat}</span></td></tr>`).join('');
+            }
+            if (id === 'announcements') {
+                const ra = document.getElementById('recentAnn');
+                if (ra) ra.innerHTML = [
+                    { title: 'End Semester Lab Exams – March 15-25', cat: 'Exam', date: 'Feb 18' },
+                    { title: 'Lab Infrastructure Upgrade Notice', cat: 'Update', date: 'Feb 12' },
+                    { title: 'AICTE Accreditation Visit – March 5', cat: 'Urgent', date: 'Feb 8' },
+                ].map(a => `<div class="notif-item"><div class="notif-icon" style="background:rgba(14,165,233,0.1)">📢</div><div class="notif-body"><div class="notif-title">${a.title}</div><div class="notif-text">Category: ${a.cat} · Posted: ${a.date}</div></div></div>`).join('');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => initSection('overview'));
+    </script>
+</body>
+
+</html>

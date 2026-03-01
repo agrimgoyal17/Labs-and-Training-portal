@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard – NLTSDP</title>
+    <meta name="description" content="Student lab dashboard for NLTSDP portal">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .diff-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .diff-btn {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .diff-btn.active.easy {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .diff-btn.active.medium {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+
+        .diff-btn.active.hard {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .diff-btn:hover {
+            border-color: rgba(14, 165, 233, 0.4);
+            color: var(--text);
+        }
+
+        .year-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .year-tab {
+            padding: 7px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .year-tab.active {
+            background: rgba(14, 165, 233, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .notebook-area {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .notebook-toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .nb-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nb-btn:hover {
+            background: rgba(14, 165, 233, 0.1);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .notebook-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            min-height: 200px;
+            resize: vertical;
+            outline: none;
+            line-height: 1.8;
+        }
+
+        .notebook-input:focus {
+            border-color: var(--primary);
+        }
+
+        .forum-post {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .forum-post-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .forum-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--gradient-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .forum-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .forum-time {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-left: auto;
+        }
+
+        .forum-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .forum-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .forum-action {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.2s;
+        }
+
+        .forum-action:hover {
+            color: var(--primary);
+        }
+
+        .cert-card {
+            background: linear-gradient(135deg, var(--bg-card2), var(--bg-card));
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: 0.3s;
+        }
+
+        .cert-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.15);
+        }
+
+        .cert-icon {
+            font-size: 32px;
+        }
+
+        .cert-info {
+            flex: 1;
+        }
+
+        .cert-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .cert-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .cert-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .timeline-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .timeline-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 8px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .resource-item:hover {
+            background: rgba(14, 165, 233, 0.08);
+        }
+
+        .resource-icon {
+            font-size: 20px;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            flex-shrink: 0;
+        }
+
+        .resource-info {
+            flex: 1;
+        }
+
+        .resource-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .resource-type {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .score-ring-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .score-ring-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .score-ring-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="nav-brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="20" fill="url(#sg1)" />
+                        <path d="M12 28L16 14H18L14 28H12Z" fill="white" />
+                        <path d="M22 14H28L24 22H28L20 32L22 24H18L22 14Z" fill="white" opacity="0.8" />
+                        <defs>
+                            <linearGradient id="sg1" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#0ea5e9" />
+                                <stop offset="100%" stop-color="#6366f1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">NLTSDP</span>
+                    <span class="brand-tagline">Student Portal</span>
+                </div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Main</div>
+            <a class="sidebar-link active" onclick="showSection('overview')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                </svg>
+                Overview
+            </a>
+            <a class="sidebar-link" onclick="showSection('labs')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
+                </svg>
+                My Labs
+            </a>
+            <a class="sidebar-link" onclick="showSection('progress')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Progress & Analytics
+            </a>
+            <a class="sidebar-link" onclick="showSection('notebook')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                E-Lab Notebook
+            </a>
+            <div class="sidebar-section-label">Resources</div>
+            <a class="sidebar-link" onclick="showSection('resources')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+                Resources
+            </a>
+            <a class="sidebar-link" onclick="showSection('calendar')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                Calendar
+            </a>
+            <a class="sidebar-link" onclick="showSection('certificates')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                Certificates
+                <span class="sl-badge">8</span>
+            </a>
+            <a class="sidebar-link" onclick="showSection('forum')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                </svg>
+                Discussion Forum
+            </a>
+            <a class="sidebar-link" onclick="showSection('notifications')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                Notifications
+                <span class="sl-badge">2</span>
+            </a>
+            <a class="sidebar-link" onclick="showSection('settings')">
+                <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" />
+                    <path
+                        d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+                </svg>
+                Settings
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-avatar" id="sidebarAvatar">GU</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" id="sidebarUserName">Loading...</div>
+                    <div class="sidebar-user-role" id="sidebarUserRole">Student</div>
+                </div>
+                <button class="sidebar-logout" onclick="window.location.href='../index.html'" title="Logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="topbar">
+            <button onclick="document.getElementById('sidebar').classList.toggle('open')"
+                style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+            </button>
+            <div class="topbar-title" id="pageTitle">Overview</div>
+            <div class="topbar-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" placeholder="Search labs, resources..." id="globalSearch">
+            </div>
+            <div class="topbar-actions">
+                <div class="topbar-icon-btn" onclick="showSection('notifications')">
+                    🔔<span class="notif-dot"></span>
+                </div>
+                <div class="topbar-avatar" id="topbarAvatar" title="Profile">GU</div>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- ===== OVERVIEW SECTION ===== -->
+            <section id="section-overview" class="tab-content active">
+                <div class="page-header">
+                    <h1 id="dashGreeting">Good Evening! 👋</h1>
+                    <p id="dashGreetSub">Welcome to NLTSDP – Apna pehla lab shuru karo!</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">✅</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9" id="statLabsDone">0</div>
+                            <div class="sw-label">Labs Completed</div>
+                            <div class="sw-change up">Har lab ke baad update hota hai</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(245,158,11,0.15)">⏳</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#f59e0b" id="statPending">0</div>
+                            <div class="sw-label">Pending Labs</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">📊</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981" id="statScore">0.0</div>
+                            <div class="sw-label">Overall Score</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">🏆</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1" id="statCerts">0</div>
+                            <div class="sw-label">Certificates Earned</div>
+                            <div class="sw-change up">70+ score = certificate!</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(239,68,68,0.15)">🔥</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#ef4444" id="statStreak">0</div>
+                            <div class="sw-label">Day Streak</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(6,182,212,0.15)">🎯</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#06b6d4" id="statRank">-</div>
+                            <div class="sw-label">Batch Rank</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cards-grid">
+                    <!-- Recent Activity -->
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Recent Lab Activity</h3>
+                            <button class="see-all" onclick="showSection('labs')">View All</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Lab Name</th>
+                                    <th>Mode</th>
+                                    <th>Score</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentActivityTable"></tbody>
+                        </table>
+                    </div>
+                    <!-- Quick Progress -->
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Semester Progress</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px;">
+                            <div class="score-ring-wrap">
+                                <svg width="120" height="120" class="progress-ring">
+                                    <circle class="ring-track" cx="60" cy="60" r="45" stroke-width="8" />
+                                    <circle id="mainRing" class="ring-progress" cx="60" cy="60" r="45" stroke-width="8"
+                                        stroke="url(#ringGrad)" stroke-dashoffset="79" />
+                                    <defs>
+                                        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#0ea5e9" />
+                                            <stop offset="100%" stop-color="#6366f1" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="score-ring-value" style="margin-top:-70px">78%</div>
+                                <div class="score-ring-label" style="margin-top:40px">Overall Progress</div>
+                            </div>
+                            <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+                                <div>
+                                    <div
+                                        style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                                        <span style="color:var(--text-muted)">Completed</span><span
+                                            style="color:#10b981">14 labs</span>
+                                    </div>
+                                    <div class="lab-progress-bar">
+                                        <div class="lab-progress-fill"
+                                            style="width:78%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div
+                                        style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                                        <span style="color:var(--text-muted)">In Progress</span><span
+                                            style="color:#f59e0b">2 labs</span>
+                                    </div>
+                                    <div class="lab-progress-bar">
+                                        <div class="lab-progress-fill"
+                                            style="width:11%;background:linear-gradient(90deg,#f59e0b,#f97316)"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div
+                                        style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                                        <span style="color:var(--text-muted)">Pending</span><span
+                                            style="color:#ef4444">2 labs</span>
+                                    </div>
+                                    <div class="lab-progress-bar">
+                                        <div class="lab-progress-fill"
+                                            style="width:11%;background:linear-gradient(90deg,#ef4444,#ec4899)"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Labs & Announcements -->
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>📅 Upcoming Labs & Deadlines</h3>
+                        </div>
+                        <div id="upcomingLabsList"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>📢 Announcements</h3><button class="see-all">View All</button>
+                        </div>
+                        <div id="announcementsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== LABS SECTION ===== -->
+            <section id="section-labs" class="tab-content">
+                <div class="page-header">
+                    <h1>My Labs</h1>
+                    <p id="labsSubtitle">All labs for Computer Science & Engineering – 4 Year Curriculum</p>
+                </div>
+                <div class="year-tabs">
+                    <button class="year-tab active" onclick="filterYear(this,1)">Year 1</button>
+                    <button class="year-tab" onclick="filterYear(this,2)">Year 2</button>
+                    <button class="year-tab" onclick="filterYear(this,3)">Year 3</button>
+                    <button class="year-tab" onclick="filterYear(this,4)">Year 4</button>
+                </div>
+                <div class="diff-selector">
+                    <span
+                        style="font-size:12px;color:var(--text-muted);align-self:center;margin-right:4px;">Filter:</span>
+                    <button class="diff-btn active easy" onclick="filterDiff(this,'all')">All Modes</button>
+                    <button class="diff-btn" onclick="filterDiff(this,'easy')">🟢 Easy</button>
+                    <button class="diff-btn" onclick="filterDiff(this,'medium')">🟡 Medium</button>
+                    <button class="diff-btn" onclick="filterDiff(this,'hard')">🔴 Hard</button>
+                </div>
+                <div class="lab-cards-grid" id="labCardsGrid"></div>
+            </section>
+
+            <!-- ===== PROGRESS SECTION ===== -->
+            <section id="section-progress" class="tab-content">
+                <div class="page-header">
+                    <h1>Progress & Analytics</h1>
+                    <p>Track your performance across all labs and semesters</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">📈</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">87.4</div>
+                            <div class="sw-label">Overall Score</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">⏱️</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">284h</div>
+                            <div class="sw-label">Lab Hours Done</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">🎯</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1">#3</div>
+                            <div class="sw-label">Batch Rank</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(245,158,11,0.15)">⭐</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#f59e0b">4.6</div>
+                            <div class="sw-label">Avg Lab Rating Given</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Score Trend – Last 8 Labs</h3>
+                        </div>
+                        <div class="chart-area" id="scoreChart"></div>
+                        <div class="chart-labels" id="chartLabels"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Performance by Difficulty</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:16px;padding:8px 0;">
+                            <div>
+                                <div
+                                    style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                                    <span style="color:#10b981;font-weight:700">🟢 Easy Labs</span><span>94.2 avg</span>
+                                </div>
+                                <div class="lab-progress-bar" style="height:8px;">
+                                    <div class="lab-progress-fill"
+                                        style="width:94%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                                    <span style="color:#f59e0b;font-weight:700">🟡 Medium Labs</span><span>88.7
+                                        avg</span>
+                                </div>
+                                <div class="lab-progress-bar" style="height:8px;">
+                                    <div class="lab-progress-fill"
+                                        style="width:88%;background:linear-gradient(90deg,#f59e0b,#f97316)"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                                    <span style="color:#ef4444;font-weight:700">🔴 Hard Labs</span><span>79.3 avg</span>
+                                </div>
+                                <div class="lab-progress-bar" style="height:8px;">
+                                    <div class="lab-progress-fill"
+                                        style="width:79%;background:linear-gradient(90deg,#ef4444,#ec4899)"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dash-card" style="margin-top:20px;">
+                    <div class="dash-card-header">
+                        <h3>Complete Lab History</h3>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Lab Name</th>
+                                <th>Semester</th>
+                                <th>Mode</th>
+                                <th>Score</th>
+                                <th>Duration</th>
+                                <th>Completion Date</th>
+                                <th>Certificate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="labHistoryTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== NOTEBOOK SECTION ===== -->
+            <section id="section-notebook" class="tab-content">
+                <div class="page-header">
+                    <h1>Digital E-Lab Notebook</h1>
+                    <p>Record your observations, experiments, and research notes</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>New Entry</h3>
+                            <select class="form-select" style="width:auto;padding:6px 12px;font-size:13px;"
+                                id="nbLabSelect">
+                                <option>Data Structures Lab</option>
+                                <option>Computer Networks Lab</option>
+                                <option>OOP Lab</option>
+                                <option>DBMS Lab</option>
+                            </select>
+                        </div>
+                        <div class="notebook-area">
+                            <input type="text" class="form-input" placeholder="Experiment Title..."
+                                style="margin-bottom:12px;" id="nbTitle">
+                            <div class="notebook-toolbar">
+                                <button class="nb-btn" onclick="nbFormat('bold')"><b>B</b></button>
+                                <button class="nb-btn" onclick="nbFormat('italic')"><i>I</i></button>
+                                <button class="nb-btn" onclick="nbFormat('h2')">H2</button>
+                                <button class="nb-btn" onclick="nbFormat('list')">• List</button>
+                                <button class="nb-btn" onclick="nbFormat('code')">{ }</button>
+                                <button class="nb-btn" onclick="nbFormat('obs')">🔬 Obs</button>
+                                <button class="nb-btn" onclick="nbFormat('result')">📊 Result</button>
+                            </div>
+                            <textarea class="notebook-input" id="notebookEditor" placeholder="Write your experiment log, observations, results, and conclusions here...
+
+📌 Aim: 
+🔬 Materials Required:
+📋 Procedure:
+📊 Observations:
+💡 Results:
+🏁 Conclusion:
+"></textarea>
+                            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+                                <button class="btn-sm btn-outline-sm" onclick="clearNotebook()">Clear</button>
+                                <button class="btn-sm btn-primary-sm" onclick="saveEntry()" style="padding:8px 24px;">💾
+                                    Save Entry</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>📔 Saved Entries</h3>
+                        </div>
+                        <div id="savedEntries" style="display:flex;flex-direction:column;gap:10px;">
+                            <div class="resource-item">
+                                <div class="resource-icon">📓</div>
+                                <div class="resource-info">
+                                    <div class="resource-title">Graph Traversal – BFS & DFS</div>
+                                    <div class="resource-type">Data Structures Lab · Feb 15, 2024</div>
+                                </div>
+                                <button class="btn-sm btn-outline-sm">Open</button>
+                            </div>
+                            <div class="resource-item">
+                                <div class="resource-icon">📓</div>
+                                <div class="resource-info">
+                                    <div class="resource-title">Socket Programming Experiment</div>
+                                    <div class="resource-type">Computer Networks Lab · Feb 10, 2024</div>
+                                </div>
+                                <button class="btn-sm btn-outline-sm">Open</button>
+                            </div>
+                            <div class="resource-item">
+                                <div class="resource-icon">📓</div>
+                                <div class="resource-info">
+                                    <div class="resource-title">Factory Pattern Implementation</div>
+                                    <div class="resource-type">OOP Lab · Feb 01, 2024</div>
+                                </div>
+                                <button class="btn-sm btn-outline-sm">Open</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== RESOURCES SECTION ===== -->
+            <section id="section-resources" class="tab-content">
+                <div class="page-header">
+                    <h1>Learning Resources</h1>
+                    <p>Manuals, videos, datasets, and reference materials for your labs</p>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab(this,'res-all')">All</button>
+                    <button class="tab-btn" onclick="switchTab(this,'res-videos')">🎥 Videos</button>
+                    <button class="tab-btn" onclick="switchTab(this,'res-manuals')">📄 Manuals</button>
+                    <button class="tab-btn" onclick="switchTab(this,'res-datasets')">🗃️ Datasets</button>
+                    <button class="tab-btn" onclick="switchTab(this,'res-tools')">🔧 Tools</button>
+                </div>
+                <div class="lab-cards-grid" id="resourcesGrid"></div>
+            </section>
+
+            <!-- ===== CALENDAR SECTION ===== -->
+            <section id="section-calendar" class="tab-content">
+                <div class="page-header">
+                    <h1>Calendar</h1>
+                    <p>Track lab schedules, deadlines, and exam dates</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div id="calendarWidget"></div>
+                        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+                            <h4 style="font-size:14px;margin-bottom:12px;">Events This Month</h4>
+                            <div id="calendarEvents"></div>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Upcoming Deadlines</h3>
+                        </div>
+                        <div id="deadlinesList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== CERTIFICATES SECTION ===== -->
+            <section id="section-certificates" class="tab-content">
+                <div class="page-header">
+                    <h1>My Certificates</h1>
+                    <p>Ministry-issued digital certificates – verifiable with QR code</p>
+                </div>
+                <div class="stats-grid" style="max-width:800px;">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">🏆</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1">8</div>
+                            <div class="sw-label">Total Earned</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">✅</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">8</div>
+                            <div class="sw-label">Active</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">🔴</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">3</div>
+                            <div class="sw-label">Hard Mode</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;" id="certList"></div>
+            </section>
+
+            <!-- ===== FORUM SECTION ===== -->
+            <section id="section-forum" class="tab-content">
+                <div class="page-header">
+                    <h1>Discussion Forum</h1>
+                    <p>Connect with peers and instructors</p>
+                </div>
+                <div class="cards-grid">
+                    <div>
+                        <div class="dash-card" style="margin-bottom:16px;">
+                            <div class="dash-card-header">
+                                <h3>Post a Question</h3>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:12px;">
+                                <input type="text" class="form-input" placeholder="Question title..." id="forumTitle">
+                                <textarea class="form-textarea" placeholder="Describe your question..."
+                                    id="forumBody"></textarea>
+                                <div style="display:flex;gap:8px;">
+                                    <select class="form-select" style="flex:1;">
+                                        <option>Data Structures Lab</option>
+                                        <option>OOP Lab</option>
+                                        <option>Networks Lab</option>
+                                        <option>DBMS Lab</option>
+                                    </select>
+                                    <button class="btn-sm btn-primary-sm" onclick="postForumQuestion()">Post
+                                        Question</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="forumPosts"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Top Contributors</h3>
+                        </div>
+                        <div id="topContributors"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== NOTIFICATIONS ===== -->
+            <section id="section-notifications" class="tab-content">
+                <div class="page-header">
+                    <h1>Notifications</h1>
+                    <p>Lab activities aur announcements se updated raho</p>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-header">
+                        <h3>All Notifications</h3>
+                        <button class="see-all" onclick="markAllRead()">Mark All Read</button>
+                    </div>
+                    <div class="notif-list" id="notifList"></div>
+                </div>
+            </section>
+
+            <!-- ===== SETTINGS SECTION ===== -->
+            <section id="section-settings" class="tab-content">
+                <div class="page-header">
+                    <h1>⚙️ Settings</h1>
+                    <p>Update your profile, change password, and select your preferred theme</p>
+                </div>
+                <div class="settings-layout">
+                    <!-- Settings Nav -->
+                    <div class="settings-nav">
+                        <div class="settings-nav-item active" data-panel="profile"
+                            onclick="showSettingsPanel('profile')">👤 Profile</div>
+                        <div class="settings-nav-item" data-panel="password" onclick="showSettingsPanel('password')">🔑
+                            Password</div>
+                        <div class="settings-nav-item" data-panel="theme" onclick="showSettingsPanel('theme')">🎨 Theme
+                        </div>
+                        <div class="settings-nav-item" data-panel="account" onclick="showSettingsPanel('account')">🛡️
+                            Account</div>
+                    </div>
+
+                    <!-- Settings Panels -->
+                    <div style="flex:1;">
+
+                        <!-- Profile Panel -->
+                        <div class="settings-panel active" id="sp-profile">
+                            <div class="settings-section">
+                                <h3>Profile Photo / Avatar</h3>
+                                <p class="s-desc">Your avatar is automatically created from your name initials</p>
+                                <div class="avatar-upload">
+                                    <div class="avatar-circle" id="settingsAvatar"
+                                        onclick="showToast('Avatar','Custom avatar upload feature coming soon!','info')">
+                                        GU</div>
+                                    <div class="avatar-upload-info">
+                                        <h4 id="settingsEmailLabel">Loading...</h4>
+                                        <p>Avatar is automatically updated based on your name initials</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-section">
+                                <h3>Personal Information</h3>
+                                <p class="s-desc">Update your name, phone number, and institute details</p>
+                                <div class="form-row-s">
+                                    <div class="form-group-s">
+                                        <label class="form-label">Full Name *</label>
+                                        <input type="text" class="form-input" id="setName"
+                                            placeholder="Enter your full name">
+                                    </div>
+                                    <div class="form-group-s">
+                                        <label class="form-label">Email (change karo)</label>
+                                        <input type="email" class="form-input" id="setEmail"
+                                            placeholder="Email address">
+                                    </div>
+                                </div>
+                                <div class="form-row-s">
+                                    <div class="form-group-s">
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-input" id="setPhone"
+                                            placeholder="10-digit mobile number">
+                                    </div>
+                                    <div class="form-group-s">
+                                        <label class="form-label">Institute / College</label>
+                                        <input type="text" class="form-input" id="setInstitute"
+                                            placeholder="Your college or institute name">
+                                    </div>
+                                </div>
+                                <div class="form-row-s">
+                                    <div class="form-group-s">
+                                        <label class="form-label">Branch</label>
+                                        <select class="form-select" id="setBranch">
+                                            <option value="CSE">Computer Science (CSE)</option>
+                                            <option value="IT">Information Technology (IT)</option>
+                                            <option value="ECE">Electronics & Comm (ECE)</option>
+                                            <option value="EE">Electrical Engineering (EE)</option>
+                                            <option value="ME">Mechanical Engineering (ME)</option>
+                                            <option value="CE">Civil Engineering (CE)</option>
+                                            <option value="ChemE">Chemical Engineering</option>
+                                            <option value="BME">Biomedical Engineering</option>
+                                            <option value="AE">Aeronautical Engineering</option>
+                                            <option value="AU">Automobile Engineering</option>
+                                            <option value="BT">Biotechnology (BT)</option>
+                                            <option value="Pharmacy">Pharmacy (B.Pharm)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group-s">
+                                        <label class="form-label">Current Year</label>
+                                        <select class="form-select" id="setYear">
+                                            <option value="1">Year 1</option>
+                                            <option value="2">Year 2</option>
+                                            <option value="3">Year 3</option>
+                                            <option value="4">Year 4</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group-s">
+                                        <label class="form-label">Current Semester</label>
+                                        <select class="form-select" id="setSemester">
+                                            <option value="1">Semester 1</option>
+                                            <option value="2">Semester 2</option>
+                                            <option value="3">Semester 3</option>
+                                            <option value="4">Semester 4</option>
+                                            <option value="5">Semester 5</option>
+                                            <option value="6">Semester 6</option>
+                                            <option value="7">Semester 7</option>
+                                            <option value="8">Semester 8</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group-s">
+                                    <label class="form-label">Designation / Role</label>
+                                    <input type="text" class="form-input" id="setDesig"
+                                        placeholder="B.Tech Student / Faculty / etc.">
+                                </div>
+                                <div class="form-group-s">
+                                    <label class="form-label">Bio (optional)</label>
+                                    <textarea class="form-input form-textarea" id="setBio"
+                                        placeholder="Tell us something about yourself..." style="min-height:80px;"></textarea>
+                                </div>
+                                <button class="save-btn" onclick="saveProfile()">💾 Save Profile</button>
+                            </div>
+                        </div>
+
+                        <!-- Password Panel -->
+                        <div class="settings-panel" id="sp-password">
+                            <div class="settings-section">
+                                <h3>Change Password</h3>
+                                <p class="s-desc">Keep your password secure. Minimum 6 characters required.</p>
+                                <div class="form-group-s">
+                                    <label class="form-label">Current Password</label>
+                                    <input type="password" class="form-input" id="curPassword"
+                                        placeholder="Enter your current password">
+                                </div>
+                                <div class="form-group-s">
+                                    <label class="form-label">New Password</label>
+                                    <input type="password" class="form-input" id="newPassword"
+                                        placeholder="Enter new password (min 6 characters)"
+                                        oninput="checkPasswordStrength(this.value)">
+                                    <div class="password-strength">
+                                        <div class="strength-bar">
+                                            <div class="strength-fill" id="strengthFill" style="width:0%"></div>
+                                        </div>
+                                        <div class="strength-label" id="strengthLabel"></div>
+                                    </div>
+                                </div>
+                                <div class="form-group-s">
+                                    <label class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-input" id="confPassword"
+                                        placeholder="Confirm your new password">
+                                </div>
+                                <button class="save-btn" onclick="changePassword()">🔑 Change Password</button>
+                            </div>
+                        </div>
+
+                        <!-- Theme Panel -->
+                        <div class="settings-panel" id="sp-theme">
+                            <div class="settings-section">
+                                <h3>Select Theme 🎨</h3>
+                                <p class="s-desc">Change your dashboard appearance – Dark, Light, or System Default</p>
+                                <div class="theme-cards">
+                                    <div class="theme-card" data-theme="dark" onclick="selectTheme('dark')">
+                                        <div class="theme-preview">
+                                            <div class="tp-dark" style="flex:1"></div>
+                                        </div>
+                                        <div class="theme-name">🌙 Dark Mode</div>
+                                        <div class="theme-desc">Dark background, easy on the eyes</div>
+                                    </div>
+                                    <div class="theme-card" data-theme="light" onclick="selectTheme('light')">
+                                        <div class="theme-preview">
+                                            <div class="tp-light" style="flex:1;border:1px solid #ddd;"></div>
+                                        </div>
+                                        <div class="theme-name">☀️ Light Mode</div>
+                                        <div class="theme-desc">White background, daylight friendly</div>
+                                    </div>
+                                    <div class="theme-card" data-theme="system" onclick="selectTheme('system')">
+                                        <div class="theme-preview">
+                                            <div class="tp-auto-d" style="flex:1"></div>
+                                            <div class="tp-auto-l" style="flex:1;border-left:2px solid #888;"></div>
+                                        </div>
+                                        <div class="theme-name">⚙️ System Default</div>
+                                        <div class="theme-desc">Follows your operating system settings</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Panel -->
+                        <div class="settings-panel" id="sp-account">
+                            <div class="settings-section">
+                                <h3>Account</h3>
+                                <p class="s-desc">Session and account management options</p>
+                                <div style="display:flex;flex-direction:column;gap:12px;">
+                                    <button class="save-btn" onclick="logoutUser()">🚪 Logout</button>
+                                    <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:8px;">
+                                        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">⚠️
+                                            Danger Zone – These actions are permanent</div>
+                                        <button class="danger-btn" onclick="deleteAccount()">🗑️ Delete Account</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- end flex col -->
+                </div><!-- end settings-layout -->
+            </section>
+
+        </main>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/student.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard – NLTSDP</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .student-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .student-row:last-child {
+            border-bottom: none;
+        }
+
+        .stu-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(14, 165, 233, 0.1);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stu-info {
+            flex: 1;
+        }
+
+        .stu-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .stu-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .stu-score {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .submission-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sub-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--gradient-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .sub-info {
+            flex: 1;
+        }
+
+        .sub-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sub-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+    <div class="toast-container" id="toastContainer"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="nav-brand">
+                <div class="brand-icon"><svg viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="20" fill="url(#fg1)" />
+                        <path d="M12 28L16 14H18L14 28H12Z" fill="white" />
+                        <path d="M22 14H28L24 22H28L20 32L22 24H18L22 14Z" fill="white" opacity="0.8" />
+                        <defs>
+                            <linearGradient id="fg1" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#10b981" />
+                                <stop offset="100%" stop-color="#0ea5e9" />
+                            </linearGradient>
+                        </defs>
+                    </svg></div>
+                <div class="brand-text"><span class="brand-name"
+                        style="background:linear-gradient(135deg,#10b981,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">NLTSDP</span><span
+                        class="brand-tagline">Faculty Portal</span></div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Dashboard</div>
+            <a class="sidebar-link active" onclick="showSection('overview')">📊 Overview</a>
+            <a class="sidebar-link" onclick="showSection('labs')">🔬 Lab Management</a>
+            <a class="sidebar-link" onclick="showSection('students')">👨‍🎓 Student List</a>
+            <a class="sidebar-link" onclick="showSection('submissions')">📝 Submissions <span
+                    class="sl-badge">18</span></a>
+            <a class="sidebar-link" onclick="showSection('attendance')">✅ Attendance</a>
+            <a class="sidebar-link" onclick="showSection('assignments')">📋 Assignments</a>
+            <a class="sidebar-link" onclick="showSection('resources')">📚 Resources</a>
+            <a class="sidebar-link" onclick="showSection('analytics')">📈 Analytics</a>
+            <a class="sidebar-link" onclick="showSection('communication')">💬 Communication</a>
+            <a class="sidebar-link" onclick="showSection('reports')">📑 Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-avatar" style="background:linear-gradient(135deg,#10b981,#0ea5e9)">RK</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">Dr. Rajesh Kumar</div>
+                    <div class="sidebar-user-role">Assoc. Professor · CSE</div>
+                </div>
+                <button class="sidebar-logout" onclick="window.location.href='../index.html'" title="Logout"><svg
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg></button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header class="topbar">
+            <button onclick="document.getElementById('sidebar').classList.toggle('open')"
+                style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px;"><svg
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg></button>
+            <div class="topbar-title" id="pageTitle">Faculty Overview</div>
+            <div class="topbar-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                </svg><input type="text" placeholder="Search students, labs..."></div>
+            <div class="topbar-actions">
+                <div class="topbar-icon-btn">🔔<span class="notif-dot"></span></div>
+                <div class="topbar-avatar" style="background:linear-gradient(135deg,#10b981,#0ea5e9)">RK</div>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- OVERVIEW -->
+            <section id="section-overview" class="tab-content active">
+                <div class="page-header">
+                    <h1>Welcome, Dr. Kumar! 👨‍🏫</h1>
+                    <p>IIT Bombay · CSE Department · AY 2023-24</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">👨‍🎓</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">240</div>
+                            <div class="sw-label">Total Students</div>
+                            <div class="sw-change">Across 3 sections</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">🔬</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">3</div>
+                            <div class="sw-label">Active Lab Sessions</div>
+                            <div class="sw-change up">2 this week</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(245,158,11,0.15)">📝</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#f59e0b">18</div>
+                            <div class="sw-label">Pending Reviews</div>
+                            <div class="sw-change">Submissions awaiting</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">📊</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1">82.5</div>
+                            <div class="sw-label">Class Avg Score</div>
+                            <div class="sw-change up">↑ 2.3 pts</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(239,68,68,0.15)">📋</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#ef4444">6</div>
+                            <div class="sw-label">Labs Managed</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(6,182,212,0.15)">✅</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#06b6d4">94%</div>
+                            <div class="sw-label">Avg Attendance</div>
+                            <div class="sw-change up">Above threshold</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Top Performing Students</h3><button class="see-all"
+                                onclick="showSection('students')">View All</button>
+                        </div>
+                        <div id="topStudents"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Recent Submissions</h3><button class="see-all" onclick="showSection('submissions')">View
+                                All</button>
+                        </div>
+                        <div id="recentSubs"></div>
+                    </div>
+                </div>
+                <div class="cards-grid" style="margin-top:20px;">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Lab Performance Overview</h3>
+                        </div>
+                        <div class="chart-area" id="facChart" style="height:160px;"></div>
+                        <div class="chart-labels" id="facLabels"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>📢 Quick Announcements</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            <textarea class="form-textarea" placeholder="Write an announcement to all your students..."
+                                style="min-height:80px;" id="announcementText"></textarea>
+                            <select class="form-select">
+                                <option>All Students (Section A,B,C)</option>
+                                <option>Section A Only</option>
+                                <option>Section B Only</option>
+                            </select>
+                            <button class="btn-sm btn-primary-sm" style="padding:10px;" onclick="sendAnnouncement()">📢
+                                Send Announcement</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LAB MANAGEMENT -->
+            <section id="section-labs" class="tab-content">
+                <div class="page-header">
+                    <h1>Lab Management</h1>
+                    <p>Create, edit, and schedule lab sessions</p>
+                </div>
+                <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                    <button class="btn-sm btn-primary-sm" style="padding:10px 20px;" onclick="showCreateLabModal()">+
+                        Create New Lab</button>
+                    <button class="btn-sm btn-outline-sm" style="padding:10px 20px;">📅 Schedule Lab</button>
+                    <button class="btn-sm btn-outline-sm" style="padding:10px 20px;">📁 Import Lab Template</button>
+                </div>
+                <div class="lab-cards-grid" id="facLabCards"></div>
+            </section>
+
+            <!-- STUDENTS -->
+            <section id="section-students" class="tab-content">
+                <div class="page-header">
+                    <h1>Student List</h1>
+                    <p>View and manage all enrolled students</p>
+                </div>
+                <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                    <select class="form-select" style="width:auto;">
+                        <option>All Sections</option>
+                        <option>Section A</option>
+                        <option>Section B</option>
+                        <option>Section C</option>
+                    </select>
+                    <select class="form-select" style="width:auto;">
+                        <option>All Semesters</option>
+                        <option>Semester 3</option>
+                        <option>Semester 5</option>
+                    </select>
+                    <input type="text" class="form-input" placeholder="Search student..." style="max-width:260px;">
+                    <button class="btn-sm btn-primary-sm" style="padding:10px 20px;"
+                        onclick="showToast('Exported','Student list exported as Excel','success')">⬇ Export</button>
+                </div>
+                <div class="dash-card">
+                    <table class="data-table" id="fullStudentTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Enrollment No.</th>
+                                <th>Section</th>
+                                <th>Labs Done</th>
+                                <th>Score Avg</th>
+                                <th>Attendance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SUBMISSIONS -->
+            <section id="section-submissions" class="tab-content">
+                <div class="page-header">
+                    <h1>Lab Submissions</h1>
+                    <p>Review and grade student lab submissions</p>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active">⏳ Pending (18)</button>
+                    <button class="tab-btn">✅ Graded (124)</button>
+                    <button class="tab-btn">🔁 Returned (5)</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;" id="submissionsList"></div>
+            </section>
+
+            <!-- ATTENDANCE -->
+            <section id="section-attendance" class="tab-content">
+                <div class="page-header">
+                    <h1>Attendance Tracking</h1>
+                    <p>Mark and monitor student attendance</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Today's Lab – Data Structures</h3>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+                            <div>
+                                <div class="sw-number"
+                                    style="color:#10b981;font-family:'Outfit',sans-serif;font-size:32px;">38</div>
+                                <div style="font-size:12px;color:var(--text-muted)">Present</div>
+                            </div>
+                            <div>
+                                <div class="sw-number"
+                                    style="color:#ef4444;font-family:'Outfit',sans-serif;font-size:32px;">4</div>
+                                <div style="font-size:12px;color:var(--text-muted)">Absent</div>
+                            </div>
+                            <div>
+                                <div class="sw-number"
+                                    style="color:#f59e0b;font-family:'Outfit',sans-serif;font-size:32px;">2</div>
+                                <div style="font-size:12px;color:var(--text-muted)">Late</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-bottom:16px;">
+                            <button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Saved','Attendance marked for today','success')">✅ Mark All
+                                Present</button>
+                            <button class="btn-sm btn-outline-sm"
+                                onclick="showToast('Exported','Attendance exported','success')">⬇ Export</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Roll No.</th>
+                                    <th>Status</th>
+                                    <th>Mark</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Attendance Summary</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;" id="attendanceSummary"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ASSIGNMENTS -->
+            <section id="section-assignments" class="tab-content">
+                <div class="page-header">
+                    <h1>Assignment Management</h1>
+                    <p>Create and manage lab assignments</p>
+                </div>
+                <button class="btn-sm btn-primary-sm" style="padding:10px 24px;margin-bottom:20px;"
+                    onclick="showToast('Creating','Assignment creation form opened','info')">+ Create
+                    Assignment</button>
+                <div class="lab-cards-grid" id="assignmentCards"></div>
+            </section>
+
+            <!-- RESOURCES -->
+            <section id="section-resources" class="tab-content">
+                <div class="page-header">
+                    <h1>Resource Upload</h1>
+                    <p>Add manuals, videos, and materials for your students</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Upload New Resource</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <input type="text" class="form-input" placeholder="Resource Title">
+                            <select class="form-select">
+                                <option>Lab Manual (PDF)</option>
+                                <option>Video Lecture</option>
+                                <option>Dataset</option>
+                                <option>Code Template</option>
+                                <option>Reference Material</option>
+                            </select>
+                            <select class="form-select">
+                                <option>Basic Programming Lab</option>
+                                <option>Data Structures Lab</option>
+                                <option>OOP Lab</option>
+                            </select>
+                            <div style="border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;"
+                                onclick="showToast('Upload','File upload dialog opened','info')">
+                                <div style="font-size:32px;margin-bottom:8px;">📁</div>
+                                <div style="font-size:14px;color:var(--text-muted);">Click to upload or drag and drop
+                                </div>
+                                <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">PDF, MP4, ZIP up to
+                                    500MB</div>
+                            </div>
+                            <button class="btn-sm btn-primary-sm" style="padding:10px;"
+                                onclick="showToast('Uploaded','Resource uploaded successfully','success')">⬆ Upload
+                                Resource</button>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>My Uploaded Resources</h3>
+                        </div>
+                        <div id="facResources"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANALYTICS -->
+            <section id="section-analytics" class="tab-content">
+                <div class="page-header">
+                    <h1>Lab Performance Analytics</h1>
+                    <p>Detailed class performance metrics and insights</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(14,165,233,0.15)">📊</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#0ea5e9">82.5</div>
+                            <div class="sw-label">Class Average</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(16,185,129,0.15)">🏆</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#10b981">94%</div>
+                            <div class="sw-label">Pass Rate</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(239,68,68,0.15)">📉</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#ef4444">6%</div>
+                            <div class="sw-label">At Risk Students</div>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="sw-icon" style="background:rgba(99,102,241,0.15)">🔬</div>
+                        <div class="sw-info">
+                            <div class="sw-number" style="color:#6366f1">6</div>
+                            <div class="sw-label">Labs Conducted</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Score Distribution</h3>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:flex-end;height:180px;padding:0 8px;"
+                            id="distChart"></div>
+                        <div style="display:flex;gap:8px;margin-top:8px;" id="distLabels"></div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Lab Completion Rate</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:14px;padding:8px 0;" id="completionRates">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COMMUNICATION -->
+            <section id="section-communication" class="tab-content">
+                <div class="page-header">
+                    <h1>Student Communication</h1>
+                    <p>Send announcements and direct messages</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Send Message</h3>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <select class="form-select">
+                                <option>All Students</option>
+                                <option>Section A</option>
+                                <option>Individual Student</option>
+                            </select>
+                            <input type="text" class="form-input" placeholder="Subject">
+                            <textarea class="form-textarea" placeholder="Write your message..."></textarea>
+                            <div style="display:flex;gap:8px;">
+                                <button class="btn-sm btn-outline-sm">📎 Attach</button>
+                                <button class="btn-sm btn-primary-sm" style="flex:1;"
+                                    onclick="showToast('Sent','Message sent to all students','success')">📤 Send
+                                    Message</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h3>Recent Messages</h3>
+                        </div>
+                        <div id="recentMessages"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- REPORTS -->
+            <section id="section-reports" class="tab-content">
+                <div class="page-header">
+                    <h1>Report Generation</h1>
+                    <p>Generate and download performance reports</p>
+                </div>
+                <div class="lab-cards-grid">
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px;margin-bottom:8px;">📊</div>
+                            <div class="lab-card-title">Class Performance Report</div>
+                            <div class="lab-card-desc">Overall class performance across all labs this semester</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generated','Report being prepared...','success')">Generate
+                                PDF</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px;margin-bottom:8px;">👨‍🎓</div>
+                            <div class="lab-card-title">Individual Student Reports</div>
+                            <div class="lab-card-desc">Detailed per-student lab performance and feedback</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generated','Individual reports ready','success')">Generate</button>
+                        </div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px;margin-bottom:8px;">✅</div>
+                            <div class="lab-card-title">Attendance Report</div>
+                            <div class="lab-card-desc">Semester-wise attendance data with absent student list</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Exported','Attendance report exported','success')">Export
+                                Excel</button></div>
+                    </div>
+                    <div class="lab-card">
+                        <div class="lab-card-body">
+                            <div style="font-size:32px;margin-bottom:8px;">🔬</div>
+                            <div class="lab-card-title">Lab Utilization Report</div>
+                            <div class="lab-card-desc">Equipment usage, lab hours, and resource utilization</div>
+                        </div>
+                        <div class="lab-card-footer"><button class="btn-sm btn-primary-sm"
+                                onclick="showToast('Generated','Lab utilization report ready','success')">Generate</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+            const sec = document.getElementById('section-' + id);
+            if (sec) { sec.classList.add('active'); initSection(id); }
+            document.getElementById('pageTitle').textContent = id.charAt(0).toUpperCase() + id.slice(1);
+        }
+        function showToast(title, text, type = 'info') {
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `<div class="toast-icon">${icons[type]}</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-text">${text}</div></div><button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+            document.getElementById('toastContainer').appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+        function sendAnnouncement() {
+            const t = document.getElementById('announcementText').value;
+            if (!t) { showToast('Error', 'Enter announcement text', 'error'); return; }
+            showToast('Sent', 'Announcement sent to all students', 'success');
+            document.getElementById('announcementText').value = '';
+        }
+
+        const students = [
+            { name: 'Priya Sharma', enrollment: 'BTech/CSE/2022/001', section: 'A', done: 14, score: 87.4, att: '96%' },
+            { name: 'Arjun Singh', enrollment: 'BTech/CSE/2022/002', section: 'A', done: 13, score: 83.2, att: '92%' },
+            { name: 'Neha Kapoor', enrollment: 'BTech/CSE/2022/003', section: 'B', done: 15, score: 91.0, att: '98%' },
+            { name: 'Vikram Rao', enrollment: 'BTech/CSE/2022/004', section: 'B', done: 12, score: 78.5, att: '88%' },
+            { name: 'Anjali Mehta', enrollment: 'BTech/CSE/2022/005', section: 'C', done: 14, score: 85.6, att: '94%' },
+            { name: 'Rohit Kumar', enrollment: 'BTech/CSE/2022/006', section: 'C', done: 11, score: 72.1, att: '82%' },
+            { name: 'Sneha Patel', enrollment: 'BTech/CSE/2022/007', section: 'A', done: 16, score: 93.4, att: '99%' },
+            { name: 'Amit Gupta', enrollment: 'BTech/CSE/2022/008', section: 'B', done: 10, score: 68.9, att: '78%' },
+        ];
+
+        function initSection(id) {
+            if (id === 'overview') {
+                const ts = document.getElementById('topStudents');
+                if (ts) ts.innerHTML = students.slice().sort((a, b) => b.score - a.score).slice(0, 5).map((s, i) => `
+        <div class="student-row">
+          <div class="stu-rank">${i + 1}</div>
+          <div class="stu-info"><div class="stu-name">${s.name}</div><div class="stu-meta">${s.enrollment} · Sec ${s.section}</div></div>
+          <div class="stu-score">${s.score}</div>
+        </div>`).join('');
+                const rs = document.getElementById('recentSubs');
+                if (rs) rs.innerHTML = students.slice(0, 4).map(s => `
+        <div class="submission-item">
+          <div class="sub-avatar">${s.name.split(' ').map(n => n[0]).join('')}</div>
+          <div class="sub-info"><div class="sub-name">${s.name}</div><div class="sub-meta">Data Structures Lab – Hard Mode</div></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-sm btn-primary-sm" onclick="showToast('Opening','Submission opened for review','info')">Review</button>
+          </div>
+        </div>`).join('');
+                // chart
+                const fc = document.getElementById('facChart');
+                if (fc) {
+                    const d = [82, 88, 79, 91, 85, 84]; const n = ['BPL', 'WDB', 'DBF', 'DSL', 'OOP', 'NW'];
+                    fc.innerHTML = d.map((v, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="font-size:10px;color:var(--text-dim)">${v}</div><div style="height:${(v / 100) * 140}px;width:100%;background:linear-gradient(180deg,#10b981,#0ea5e9);border-radius:4px 4px 0 0;"></div></div>`).join('');
+                    document.getElementById('facLabels').innerHTML = n.map(x => `<div class="chart-label">${x}</div>`).join('');
+                }
+            }
+            if (id === 'students') {
+                const tb = document.getElementById('studentTableBody');
+                if (tb) tb.innerHTML = students.map((s, i) => `<tr><td>${i + 1}</td><td>${s.name}</td><td>${s.enrollment}</td><td>${s.section}</td><td>${s.done}</td><td style="color:${s.score >= 85 ? '#10b981' : '#f59e0b'};font-weight:700">${s.score}</td><td>${s.att}</td><td><button class="btn-sm btn-outline-sm" onclick="showToast('Viewing','Opening ${s.name} profile','info')">View</button></td></tr>`).join('');
+            }
+            if (id === 'submissions') {
+                const el = document.getElementById('submissionsList');
+                if (el) el.innerHTML = students.map(s => `
+        <div class="submission-item" style="border:1px solid var(--border);border-radius:12px;">
+          <div class="sub-avatar">${s.name.split(' ').map(n => n[0]).join('')}</div>
+          <div class="sub-info"><div class="sub-name">${s.name}</div><div class="sub-meta">Data Structures Lab · Hard Mode · Submitted Feb 18, 2024</div></div>
+          <input type="number" class="form-input" placeholder="Score" style="width:80px;padding:6px;" min="0" max="100">
+          <textarea class="form-textarea" placeholder="Feedback..." style="min-height:auto;height:38px;width:200px;padding:8px;resize:none;"></textarea>
+          <button class="btn-sm btn-primary-sm" onclick="showToast('Graded','Marks saved for ${s.name}','success')">Save Grade</button>
+        </div>`).join('');
+            }
+            if (id === 'attendance') {
+                const tb2 = document.getElementById('attendanceTable');
+                if (tb2) tb2.innerHTML = students.slice(0, 6).map(s => `<tr><td>${s.name}</td><td>${s.enrollment.split('/')[3]}</td><td><span class="badge badge-easy">Present</span></td><td><div style="display:flex;gap:4px;"><button class="btn-sm" style="padding:3px 10px;background:rgba(16,185,129,0.15);color:#10b981;border:none;border-radius:6px;cursor:pointer;">P</button><button class="btn-sm" style="padding:3px 10px;background:rgba(239,68,68,0.15);color:#ef4444;border:none;border-radius:6px;cursor:pointer;">A</button><button class="btn-sm" style="padding:3px 10px;background:rgba(245,158,11,0.15);color:#f59e0b;border:none;border-radius:6px;cursor:pointer;">L</button></div></td></tr>`).join('');
+                const as = document.getElementById('attendanceSummary');
+                if (as) as.innerHTML = ['Data Structures Lab', 'OOP Lab', 'Computer Networks Lab'].map(lab => `<div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>${lab}</span><span style="color:#10b981;font-weight:700">94%</span></div>
+        <div class="lab-progress-bar" style="height:8px;"><div class="lab-progress-fill" style="width:94%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div></div>
+      </div>`).join('');
+            }
+            if (id === 'assignments') {
+                const ag = document.getElementById('assignmentCards');
+                if (ag) ag.innerHTML = [
+                    { name: 'Assignment 3 – Graph Algorithms', lab: 'Data Structures Lab', due: 'Feb 23', subs: 32, total: 42 },
+                    { name: 'Socket Programming Project', lab: 'Networks Lab', due: 'Mar 2', subs: 18, total: 42 },
+                    { name: 'Design Pattern Implementation', lab: 'OOP Lab', due: 'Mar 10', subs: 5, total: 42 },
+                ].map(a => `<div class="lab-card"><div class="lab-card-body"><div class="lab-card-title">${a.name}</div><div class="lab-card-desc">${a.lab}</div><div class="lab-meta"><div class="lab-meta-item">📅 Due: ${a.due}</div><div class="lab-meta-item">📝 ${a.subs}/${a.total} submitted</div></div></div><div class="lab-card-footer"><button class="btn-sm btn-primary-sm" onclick="showToast('Opening','Assignment details opened','info')">View Submissions</button><button class="btn-sm btn-outline-sm" onclick="showToast('Editing','Edit mode opened','info')">Edit</button></div></div>`).join('');
+            }
+            if (id === 'resources') {
+                const fr = document.getElementById('facResources');
+                if (fr) fr.innerHTML = [
+                    { title: 'Data Structures Lab Manual v2', type: 'PDF', size: '4.2 MB', date: 'Feb 10' },
+                    { title: 'Graph Algorithms Video Series', type: 'Video', size: '845 MB', date: 'Feb 5' },
+                    { title: 'DSA Problem Set 2024', type: 'PDF', size: '1.1 MB', date: 'Jan 28' },
+                ].map(r => `<div class="resource-item"><div class="resource-icon">${r.type === 'Video' ? '🎥' : '📄'}</div><div class="resource-info"><div class="resource-title">${r.title}</div><div class="resource-type">${r.type} · ${r.size} · Uploaded ${r.date}</div></div><button class="btn-sm btn-outline-sm" onclick="showToast('Deleted','Resource removed','success')">🗑</button></div>`).join('');
+            }
+            if (id === 'analytics') {
+                const dc = document.getElementById('distChart');
+                if (dc) {
+                    const buckets = [{ label: '90-100', count: 28, col: '#10b981' }, { label: '80-89', count: 85, col: '#0ea5e9' }, { label: '70-79', count: 72, col: '#f59e0b' }, { label: '60-69', count: 38, col: '#f97316' }, { label: '<60', count: 17, col: '#ef4444' }];
+                    const maxC = Math.max(...buckets.map(b => b.count));
+                    dc.innerHTML = buckets.map(b => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="font-size:10px;color:var(--text-dim)">${b.count}</div><div style="height:${(b.count / maxC) * 160}px;width:100%;background:${b.col}44;border:1px solid ${b.col}66;border-radius:4px 4px 0 0;"></div><div style="font-size:10px;color:var(--text-muted)">${b.label}</div></div>`).join('');
+                }
+                const cr = document.getElementById('completionRates');
+                if (cr) cr.innerHTML = ['Data Structures Lab', 'OOP Lab', 'Networks Lab', 'DBMS Lab'].map((lab, i) => { const p = [89, 94, 82, 96][i]; return `<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${lab}</span><span style="font-weight:700;color:${p >= 90 ? '#10b981' : '#f59e0b'}">${p}%</span></div><div class="lab-progress-bar" style="height:8px;"><div class="lab-progress-fill" style="width:${p}%"></div></div></div>`; }).join('');
+            }
+            if (id === 'communication') {
+                const rm = document.getElementById('recentMessages');
+                if (rm) rm.innerHTML = [
+                    { to: 'All Students', subj: 'Lab exam schedule update', time: '2h ago' },
+                    { to: 'Section A', subj: 'Extra class on Friday 5 PM', time: '1 day ago' },
+                    { to: 'Priya Sharma', subj: 'Great performance in DSA lab!', time: '3 days ago' },
+                ].map(m => `<div class="notif-item"><div class="notif-icon" style="background:rgba(14,165,233,0.1)">📤</div><div class="notif-body"><div class="notif-title">${m.subj}</div><div class="notif-text">To: ${m.to}</div><div class="notif-time">${m.time}</div></div></div>`).join('');
+            }
+            if (id === 'labs') {
+                const fg = document.getElementById('facLabCards');
+                if (fg) fg.innerHTML = NLTSDP.labs.CSE.year2.map(l => `<div class="lab-card"><div class="lab-card-header"><div class="lab-card-icon" style="background:rgba(16,185,129,0.1)">${l.icon}</div><span class="badge badge-yr">Sem ${l.semester}</span></div><div class="lab-card-body"><div class="lab-card-title">${l.name}</div><div class="lab-card-desc">${l.tags.join(' · ')}</div></div><div class="lab-card-footer"><button class="btn-sm btn-primary-sm" onclick="showToast('Editing','Lab edit mode opened','info')">✏ Edit</button><button class="btn-sm btn-outline-sm" onclick="showToast('Scheduling','Lab scheduling panel opened','info')">📅 Schedule</button></div></div>`).join('');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => initSection('overview'));
+    </script>
+</body>
+
+</html>
