@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biochemistry Lab Enrollment – NLTSDP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .bio-enrollment-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .enrollment-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .enrollment-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        .enrollment-header p {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: 2px solid;
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.easy {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .mode-btn.easy:hover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .mode-btn.easy.active {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .mode-btn.medium {
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .mode-btn.medium:hover {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .mode-btn.medium.active {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .mode-btn.hard {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .mode-btn.hard:hover {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .mode-btn.hard.active {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+        }
+
+        .mode-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .mode-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mode-overview {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .overview-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .overview-card-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+        }
+
+        .overview-card-label {
+            font-size: 13px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .overview-description {
+            color: #cbd5e1;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .sessions-container {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .session-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        .session-card:hover {
+            border-color: rgba(148, 163, 184, 0.2);
+        }
+
+        .session-header {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.6));
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .session-title {
+            color: #e2e8f0;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .session-duration {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .session-body {
+            padding: 20px 24px;
+        }
+
+        .objectives-list {
+            margin-bottom: 20px;
+        }
+
+        .objectives-title {
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #94a3b8;
+        }
+
+        .objectives-list ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .objectives-list li {
+            color: #cbd5e1;
+            font-size: 14px;
+            padding: 6px 0 6px 20px;
+            position: relative;
+        }
+
+        .objectives-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .batches-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .batches-title {
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .batches-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .batch-item {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .batch-info {
+            flex: 1;
+        }
+
+        .batch-time {
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .batch-capacity {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .batch-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .batch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .batch-btn:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .modules-container {
+            margin-top: 30px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .modules-title {
+            color: #e2e8f0;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .module-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .module-name {
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .module-hours {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .assessment-container {
+            margin-top: 30px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .assessment-title {
+            color: #e2e8f0;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .assessment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .assessment-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .assessment-name {
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .assessment-marks {
+            color: #10b981;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .assessment-percentage {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .resources-container {
+            margin-top: 30px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .resources-title {
+            color: #e2e8f0;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .resources-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .resource-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #10b981;
+            font-size: 12px;
+        }
+
+        .enrollment-status {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: #10b981;
+            font-size: 13px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .enrollment-status.show {
+            display: block;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            color: #e2e8f0;
+            border-color: rgba(148, 163, 184, 0.4);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .instructor-info {
+            background: rgba(15, 23, 42, 0.4);
+            border-left: 3px solid #10b981;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .instructor-label {
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .instructor-name {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .instructor-contact {
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <nav class="dashboard-nav">
+        <div class="nav-container">
+            <a href="student.html" class="nav-brand">
+                <span>NLTSDP</span>
+            </a>
+            <div class="nav-links">
+                <a href="student.html" class="nav-link">Dashboard</a>
+                <a href="#" class="nav-link">Courses</a>
+                <a href="#" class="nav-link">Profile</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <button class="back-btn" onclick="history.back()">← Back to Dashboard</button>
+
+        <div class="bio-enrollment-container">
+            <div class="enrollment-header">
+                <h1>🔬 Basic Biochemistry Lab - Year 1</h1>
+                <p>Select your preferred difficulty level and enroll in sessions</p>
+            </div>
+
+            <div class="mode-selector">
+                <button class="mode-btn easy active" onclick="switchMode('easy')">
+                    🟢 EASY (14 hrs)
+                </button>
+                <button class="mode-btn medium" onclick="switchMode('medium')">
+                    🟡 MEDIUM (18 hrs)
+                </button>
+                <button class="mode-btn hard" onclick="switchMode('hard')">
+                    🔴 HARD (22 hrs)
+                </button>
+            </div>
+
+            <!-- EASY MODE -->
+            <div id="easy-mode" class="mode-content active">
+                <div class="mode-overview">
+                    <div class="overview-grid">
+                        <div class="overview-card">
+                            <div class="overview-card-value">14</div>
+                            <div class="overview-card-label">Total Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">7</div>
+                            <div class="overview-card-label">Lab Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">7</div>
+                            <div class="overview-card-label">Theory Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">40</div>
+                            <div class="overview-card-label">Max Marks</div>
+                        </div>
+                    </div>
+                    <p class="overview-description">This mode focuses on hands-on practical skills with basic theoretical foundations. Perfect for getting started with biochemistry lab work.</p>
+                </div>
+
+                <h3 style="color: #e2e8f0; margin-bottom: 20px; font-size: 18px;">Practical Sessions (7 hours)</h3>
+                <div class="sessions-container" id="easy-sessions"></div>
+
+                <div class="modules-container">
+                    <h3 class="modules-title">Theory Modules (7 hours)</h3>
+                    <div class="modules-grid" id="easy-modules"></div>
+                </div>
+
+                <div class="assessment-container">
+                    <h3 class="assessment-title">Assessment Criteria (40 marks total)</h3>
+                    <div class="assessment-grid" id="easy-assessment"></div>
+                </div>
+
+                <div class="resources-container">
+                    <h3 class="resources-title">Resources Provided</h3>
+                    <div class="resources-list" id="easy-resources"></div>
+                </div>
+
+                <div class="instructor-info">
+                    <div class="instructor-label">👨‍🏫 Lab Instructor</div>
+                    <div class="instructor-name">Dr. Rajesh Kumar</div>
+                    <div class="instructor-contact">📍 Lab Block A (Rooms 101-104) | 📧 biochem@nltsdp.edu.in</div>
+                </div>
+            </div>
+
+            <!-- MEDIUM MODE -->
+            <div id="medium-mode" class="mode-content">
+                <div class="mode-overview">
+                    <div class="overview-grid">
+                        <div class="overview-card">
+                            <div class="overview-card-value">18</div>
+                            <div class="overview-card-label">Total Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">9</div>
+                            <div class="overview-card-label">Lab Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">9</div>
+                            <div class="overview-card-label">Theory Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">80</div>
+                            <div class="overview-card-label">Max Marks</div>
+                        </div>
+                    </div>
+                    <p class="overview-description">Intermediate level with deeper understanding. Includes quantitative analysis, data interpretation, and practical problem-solving skills.</p>
+                </div>
+
+                <h3 style="color: #e2e8f0; margin-bottom: 20px; font-size: 18px;">Practical Sessions (9 hours)</h3>
+                <div class="sessions-container" id="medium-sessions"></div>
+
+                <div class="modules-container">
+                    <h3 class="modules-title">Theory Modules (9 hours)</h3>
+                    <div class="modules-grid" id="medium-modules"></div>
+                </div>
+
+                <div class="assessment-container">
+                    <h3 class="assessment-title">Assessment Criteria (80 marks total)</h3>
+                    <div class="assessment-grid" id="medium-assessment"></div>
+                </div>
+
+                <div class="resources-container">
+                    <h3 class="resources-title">Resources Provided</h3>
+                    <div class="resources-list" id="medium-resources"></div>
+                </div>
+
+                <div class="instructor-info">
+                    <div class="instructor-label">👨‍🏫 Lab Instructor</div>
+                    <div class="instructor-name">Dr. Rajesh Kumar</div>
+                    <div class="instructor-contact">📍 Lab Block A (Rooms 101-104) | 📧 biochem@nltsdp.edu.in</div>
+                </div>
+            </div>
+
+            <!-- HARD MODE -->
+            <div id="hard-mode" class="mode-content">
+                <div class="mode-overview">
+                    <div class="overview-grid">
+                        <div class="overview-card">
+                            <div class="overview-card-value">22</div>
+                            <div class="overview-card-label">Total Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">11</div>
+                            <div class="overview-card-label">Lab Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">11</div>
+                            <div class="overview-card-label">Theory Hours</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="overview-card-value">100</div>
+                            <div class="overview-card-label">Max Marks</div>
+                        </div>
+                    </div>
+                    <p class="overview-description">Advanced research-level course. Includes statistical analysis, professional technical writing, and independent research methodologies.</p>
+                </div>
+
+                <h3 style="color: #e2e8f0; margin-bottom: 20px; font-size: 18px;">Practical Sessions (11 hours)</h3>
+                <div class="sessions-container" id="hard-sessions"></div>
+
+                <div class="modules-container">
+                    <h3 class="modules-title">Theory Modules (11 hours)</h3>
+                    <div class="modules-grid" id="hard-modules"></div>
+                </div>
+
+                <div class="assessment-container">
+                    <h3 class="assessment-title">Assessment Criteria (100 marks total)</h3>
+                    <div class="assessment-grid" id="hard-assessment"></div>
+                </div>
+
+                <div class="resources-container">
+                    <h3 class="resources-title">Resources Provided</h3>
+                    <div class="resources-list" id="hard-resources"></div>
+                </div>
+
+                <div class="instructor-info">
+                    <div class="instructor-label">👨‍🏫 Lab Instructor</div>
+                    <div class="instructor-name">Dr. Rajesh Kumar</div>
+                    <div class="instructor-contact">📍 Lab Block A (Rooms 101-104) | 📧 biochem@nltsdp.edu.in</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        // Get biochemistry lab data
+        const biochemLab = NLTSDP.labs.BT.year1.find(lab => lab.id === 'bt-y1-1');
+        
+        function switchMode(mode) {
+            // Update buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.mode-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(mode + '-mode').classList.add('active');
+        }
+
+        function renderMode(modeKey) {
+            const mode = biochemLab.modes[modeKey];
+            const modeId = mode.id;
+
+            // Render sessions
+            if (mode.practical && mode.practical.sessions) {
+                const sessionContainer = document.getElementById(modeKey + '-sessions');
+                sessionContainer.innerHTML = mode.practical.sessions.map((session, idx) => {
+                    const batches = session.batches || [];
+                    return `
+                        <div class="session-card">
+                            <div class="session-header">
+                                <div class="session-title">Session ${session.number}: ${session.title}</div>
+                                <div class="session-duration">⏱️ ${session.duration}</div>
+                            </div>
+                            <div class="session-body">
+                                <div class="objectives-list">
+                                    <div class="objectives-title">Objectives</div>
+                                    <ul>
+                                        ${session.objectives.map(obj => `<li>${obj}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div class="batches-section">
+                                    <div class="batches-title">Available Batches</div>
+                                    <div class="batches-list">
+                                        ${batches.map(batch => `
+                                            <div class="batch-item">
+                                                <div class="batch-info">
+                                                    <div class="batch-time">📅 ${batch.days} | 🕐 ${batch.time}</div>
+                                                    <div class="batch-capacity">${batch.enrolled || 0}/${batch.capacity} Students Enrolled</div>
+                                                </div>
+                                                <button class="batch-btn" onclick="enrollBatch('${batch.id}', '${modeKey}', '${session.title}')">
+                                                    Enroll
+                                                </button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render theory modules
+            if (mode.theory && mode.theory.modules) {
+                const moduleContainer = document.getElementById(modeKey + '-modules');
+                moduleContainer.innerHTML = mode.theory.modules.map(mod => `
+                    <div class="module-item">
+                        <div class="module-name">${mod.title}</div>
+                        <div class="module-hours">📖 ${mod.hours}h</div>
+                    </div>
+                `).join('');
+            }
+
+            // Render assessment
+            if (mode.assessment) {
+                const assessmentContainer = document.getElementById(modeKey + '-assessment');
+                const assessment = mode.assessment;
+                let items = [];
+
+                if (assessment.practical) {
+                    Object.entries(assessment.practical).forEach(([key, value]) => {
+                        if (key !== 'total') {
+                            items.push({
+                                name: key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1'),
+                                marks: value
+                            });
+                        }
+                    });
+                }
+                if (assessment.theory) {
+                    Object.entries(assessment.theory).forEach(([key, value]) => {
+                        if (key !== 'total') {
+                            items.push({
+                                name: key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1'),
+                                marks: value
+                            });
+                        }
+                    });
+                }
+
+                const grandTotal = assessment.grandTotal || assessment.practical?.total || assessment.theory?.total;
+                assessmentContainer.innerHTML = items.map(item => `
+                    <div class="assessment-item">
+                        <div class="assessment-name">${item.name}</div>
+                        <div class="assessment-marks">${item.marks}</div>
+                        <div class="assessment-percentage">${Math.round((item.marks / grandTotal) * 100)}% of total</div>
+                    </div>
+                `).join('');
+            }
+
+            // Render resources
+            if (mode.resources) {
+                const resourceContainer = document.getElementById(modeKey + '-resources');
+                resourceContainer.innerHTML = mode.resources.map(resource => `
+                    <div class="resource-item">
+                        <div class="resource-icon">📄</div>
+                        <span>${resource}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function enrollBatch(batchId, mode, sessionTitle) {
+            const enrollmentStatus = document.createElement('div');
+            enrollmentStatus.className = 'enrollment-status show';
+            enrollmentStatus.innerHTML = `✓ Successfully enrolled in ${sessionTitle}!`;
+            
+            event.target.parentElement.parentElement.appendChild(enrollmentStatus);
+            event.target.disabled = true;
+            event.target.textContent = 'Enrolled';
+            
+            // Store enrollment
+            localStorage.setItem('biochem_enrollment_' + batchId, JSON.stringify({
+                batchId: batchId,
+                mode: mode,
+                sessionTitle: sessionTitle,
+                enrollmentDate: new Date().toISOString()
+            }));
+
+            setTimeout(() => {
+                enrollmentStatus.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize all modes
+        ['easy', 'medium', 'hard'].forEach(mode => renderMode(mode));
+    </script>
+</body>
+</html>

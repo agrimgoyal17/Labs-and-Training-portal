@@ -143,6 +143,12 @@ function switchTab(btn, tabId) {
   btn.classList.add('active');
 }
 
+// ============== BIOCHEMISTRY ENROLLMENT NAV ==============
+function navigateToEnrollment() {
+  // Navigate to biochemistry enrollment page
+  window.location.href = 'biochemistry-enrollment.html';
+}
+
 // ============== TOAST ==============
 function showToast(title, text, type = 'info') {
   const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
@@ -293,12 +299,24 @@ function renderLabs(year, diff) {
     subtitle.textContent = `All labs for ${branchNames[branch] || branch} – 4 Year Curriculum`;
   }
 
-  grid.innerHTML = labs.map(lab => {
+  // Build lab cards
+  let labCards = labs.map(lab => {
+    // Skip biochemistry lab from regular rendering - it gets special treatment
+    if (lab.id === 'bt-y1-1' && branch === 'Biotechnology' && year === 1) {
+      return '';
+    }
+
     const isDone = completed.includes(lab.id);
     const modes = Object.keys(lab.modes);
     const colors = { '💻': '#0ea5e9', '🌐': '#10b981', '🗄️': '#f59e0b', '🌲': '#6366f1', '⚙️': '#ec4899', '📡': '#06b6d4', '🗃️': '#f97316', '🚀': '#14b8a6', '🧪': '#8b5cf6', '☁️': '#0ea5e9', '🤖': '#6366f1', '🔒': '#ef4444', '🫀': '#ec4899', '✈️': '#0ea5e9', '🚗': '#f59e0b', '🧬': '#10b981', '💊': '#6366f1' };
     const bg = colors[lab.icon] || '#0ea5e9';
     const modePills = modes.map(m => `<span class="badge badge-${m}" style="cursor:pointer" onclick="showLabDetail('${lab.id}','${m}')">${m.charAt(0).toUpperCase() + m.slice(1)}</span>`).join(' ');
+    
+    // Calculate duration - handle both old and new data formats
+    const durationStr = Object.values(lab.modes).map(m => {
+      const hrs = m.duration || m.totalHours || 14;
+      return hrs + 'h';
+    }).join('/');
 
     return `<div class="lab-card">
       <div class="lab-card-header">
@@ -312,7 +330,7 @@ function renderLabs(year, diff) {
         <div class="lab-card-title">${lab.name}</div>
         <div class="lab-card-desc">${lab.tags.map(t => `<span style="background:var(--input-bg);padding:2px 7px;border-radius:4px;font-size:10px;margin-right:4px">${t}</span>`).join('')}</div>
         <div class="lab-meta">
-          <div class="lab-meta-item">⏱️ ${Object.values(lab.modes).map(m => m.duration + 'h').join('/')}</div>
+          <div class="lab-meta-item">⏱️ ${durationStr}</div>
         </div>
         <div style="margin-top:10px">${modePills}</div>
       </div>
@@ -321,7 +339,42 @@ function renderLabs(year, diff) {
         <button class="btn-sm btn-outline-sm" onclick="showToast('Materials','Lab materials will be available soon','info')">📁 Notes</button>
       </div>
     </div>`;
-  }).join('') || `<div class="empty-state"><div class="empty-icon">🔬</div><h3>${branch} Sem ${year} labs loading...</h3><p>Data will appear shortly.</p></div>`;
+  });
+
+  // Add special featured biochemistry enrollment card for Biotechnology students in year 1
+  let enrollmentCard = '';
+  if (branch === 'Biotechnology' && year === 1) {
+    enrollmentCard = `
+      <div class="lab-card" style="border: 2px solid #10b981; background: linear-gradient(135deg, rgba(16,185,129,0.05), rgba(16,185,129,0.02))">
+        <div class="lab-card-header">
+          <div class="lab-card-icon" style="background:#10b98122">🧬</div>
+          <div class="lab-card-badges">
+            <span class="badge" style="background: rgba(16,185,129,0.2); color: #10b981;">⭐ NEW</span>
+            <span class="badge badge-yr">Enroll Now</span>
+          </div>
+        </div>
+        <div class="lab-card-body">
+          <div class="lab-card-title">Basic Biochemistry Lab – Complete Program</div>
+          <div class="lab-card-desc">
+            <span style="background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(99,102,241,0.15)); padding: 4px 10px; border-radius: 4px; font-size: 11px; margin-right: 4px; color: #10b981; font-weight: 600;">3 DIFFICULTY LEVELS</span>
+            <span style="background: var(--input-bg); padding: 2px 7px; border-radius: 4px; font-size: 10px; margin-right: 4px">14-22 hours</span>
+          </div>
+          <div class="lab-meta" style="margin-top: 10px">
+            <div style="color: #cbd5e1; font-size: 13px; margin-bottom: 8px">🟢 Easy (14h) | 🟡 Medium (18h) | 🔴 Hard (22h)</div>
+          </div>
+        </div>
+        <div class="lab-card-footer">
+          <button class="btn-sm btn-primary-sm" onclick="navigateToEnrollment()" style="background: linear-gradient(135deg, #10b981, #059669)">📝 Enroll Now</button>
+          <button class="btn-sm btn-outline-sm" onclick="showToast('Info','Choose your difficulty level on enrollment page!','info')">ℹ️ Learn More</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // Combine enrollment card with lab cards (filter out empty strings)
+  const filteredLabCards = labCards.filter(card => card.trim() !== '');
+  const allCards = enrollmentCard + filteredLabCards.join('');
+  grid.innerHTML = allCards || `<div class="empty-state"><div class="empty-icon">🔬</div><h3>${branch} Sem ${year} labs loading...</h3><p>Data will appear shortly.</p></div>`;
 }
 
 // ---- Lab detail / simulation ----
@@ -336,14 +389,1159 @@ function showLabDetail(labId, mode) {
   }
   if (!lab) { showToast('Lab', 'Lab details are loading...', 'info'); return; }
 
+  // Special handling for biochemistry lab - show full interface
+  if (labId === 'bt-y1-1') {
+    showBiochemistryLabInterface(lab, mode);
+    return;
+  }
+
   const modeData = lab.modes[mode] || lab.modes.easy || {};
-  // Show a simulation modal
+  // Show a simulation modal for other labs
   showLabModal(lab, mode, modeData);
 }
+
+function showBiochemistryLabInterface(lab, defaultMode = 'easy') {
+  let existing = document.getElementById('biochemLabInterface');
+  if (existing) existing.remove();
+
+  const container = document.createElement('div');
+  container.id = 'biochemLabInterface';
+  container.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 20px;
+  `;
+
+  container.innerHTML = `
+    <div style="max-width: 1400px; margin: 0 auto;">
+      <!-- Close Button -->
+      <button onclick="document.getElementById('biochemLabInterface').remove()" 
+        style="
+          position: fixed; 
+          top: 20px; 
+          right: 20px; 
+          background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(168,85,247,0.2));
+          border: 1px solid rgba(200,200,200,0.3); 
+          color: #e2e8f0; 
+          width: 45px; 
+          height: 45px; 
+          border-radius: 10px; 
+          font-size: 22px; 
+          cursor: pointer; 
+          z-index: 10000;
+          transition: all 0.3s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          backdrop-filter: blur(10px);
+        "
+        onmouseover="this.style.background = 'linear-gradient(135deg, rgba(239,68,68,0.3), rgba(236,76,153,0.2))'; this.style.transform = 'rotate(90deg) scale(1.1)';"
+        onmouseout="this.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.2), rgba(168,85,247,0.2))'; this.style.transform = 'rotate(0) scale(1)';">
+        ✕
+      </button>
+
+      <!-- Header -->
+      <div style="margin-bottom: 50px; text-align: center; animation: fadeInDown 0.8s ease;">
+        <div style="font-size: 48px; margin-bottom: 16px; animation: pulse 2s ease-in-out infinite;">🔬</div>
+        <h1 style="font-size: 42px; color: #e2e8f0; margin-bottom: 12px; font-weight: 900; background: linear-gradient(135deg, #e2e8f0, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          ${lab.name}
+        </h1>
+        <p style="color: #94a3b8; font-size: 17px; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+          Choose your difficulty level and explore the complete curriculum with hands-on practicals and comprehensive theory modules
+        </p>
+      </div>
+
+      <!-- Mode Selector -->
+      <div style="display: flex; gap: 16px; margin-bottom: 50px; justify-content: center; flex-wrap: wrap; animation: fadeInUp 0.6s ease 0.2s backwards;">
+        <button class="mode-selector-btn easy active" onclick="switchBiochemMode('easy')" style="animation-delay: 0.1s;">
+          🟢 EASY (14h)
+        </button>
+        <button class="mode-selector-btn medium" onclick="switchBiochemMode('medium')" style="animation-delay: 0.2s;">
+          🟡 MEDIUM (18h)
+        </button>
+        <button class="mode-selector-btn hard" onclick="switchBiochemMode('hard')" style="animation-delay: 0.3s;">
+          🔴 HARD (22h)
+        </button>
+      </div>
+
+      <!-- Complete Lab Button -->
+      <div style="display: flex; gap: 12px; justify-content: center; align-items: center; padding: 30px 0 20px; border-top: 1px solid rgba(148,163,184,0.2); margin: 40px 0 30px;">
+        <button onclick="completebiochemLab('${defaultMode}')" 
+          style="
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+          "
+          onmouseover="this.style.transform = 'translateY(-3px)'; this.style.boxShadow = '0 12px 24px rgba(16,185,129,0.4)';"
+          onmouseout="this.style.transform = 'translateY(0)'; this.style.boxShadow = 'none';">
+          ✓ Complete Lab & Get Score
+        </button>
+      </div>
+
+      <!-- Content Container -->
+      <div id="biochemModeContent"></div>
+    </div>
+
+    <style>
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+        50% { box-shadow: 0 0 30px rgba(16,185,129,0.5); }
+      }
+
+      .mode-selector-btn {
+        padding: 14px 28px;
+        border-radius: 10px;
+        border: 2px solid;
+        background: rgba(255,255,255,0.03);
+        color: #cbd5e1;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        animation: slideIn 0.5s ease forwards;
+      }
+
+      .mode-selector-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+        translate: -100%;
+        transition: translate 0.6s;
+      }
+
+      .mode-selector-btn:hover::before {
+        translate: 100%;
+      }
+
+      .mode-selector-btn.easy {
+        border-color: rgba(16,185,129,0.4);
+      }
+
+      .mode-selector-btn.easy:hover {
+        transform: translateY(-3px);
+        border-color: #10b981;
+        background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(16,185,129,0.1));
+        color: #10b981;
+        box-shadow: 0 8px 24px rgba(16,185,129,0.3), 0 0 20px rgba(16,185,129,0.2);
+      }
+
+      .mode-selector-btn.easy.active {
+        border-color: #10b981;
+        background: linear-gradient(135deg, rgba(16,185,129,0.3), rgba(16,185,129,0.15));
+        color: #10b981;
+        box-shadow: 0 0 30px rgba(16,185,129,0.4);
+        animation: glow 2s ease-in-out infinite;
+      }
+
+      .mode-selector-btn.medium {
+        border-color: rgba(245,158,11,0.4);
+      }
+
+      .mode-selector-btn.medium:hover {
+        transform: translateY(-3px);
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(245,158,11,0.1));
+        color: #f59e0b;
+        box-shadow: 0 8px 24px rgba(245,158,11,0.3), 0 0 20px rgba(245,158,11,0.2);
+      }
+
+      .mode-selector-btn.medium.active {
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(245,158,11,0.15));
+        color: #f59e0b;
+        box-shadow: 0 0 30px rgba(245,158,11,0.4);
+        animation: glow 2s ease-in-out infinite;
+      }
+
+      .mode-selector-btn.hard {
+        border-color: rgba(239,68,68,0.4);
+      }
+
+      .mode-selector-btn.hard:hover {
+        transform: translateY(-3px);
+        border-color: #ef4444;
+        background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(239,68,68,0.1));
+        color: #ef4444;
+        box-shadow: 0 8px 24px rgba(239,68,68,0.3), 0 0 20px rgba(239,68,68,0.2);
+      }
+
+      .mode-selector-btn.hard.active {
+        border-color: #ef4444;
+        background: linear-gradient(135deg, rgba(239,68,68,0.3), rgba(239,68,68,0.15));
+        color: #ef4444;
+        box-shadow: 0 0 30px rgba(239,68,68,0.4);
+        animation: glow 2s ease-in-out infinite;
+      }
+
+      .biochem-overview {
+        background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.6));
+        border: 1px solid rgba(16,185,129,0.2);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 30px;
+        animation: fadeInUp 0.6s ease 0.1s backwards;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .overview-card {
+        background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(10,136,100,0.05));
+        border: 1px solid rgba(16,185,129,0.3);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        animation: fadeInUp 0.6s ease backwards;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .overview-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at top right, rgba(16,185,129,0.2), transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overview-card:hover {
+        transform: translateY(-8px);
+        border-color: #10b981;
+        box-shadow: 0 12px 32px rgba(16,185,129,0.25);
+      }
+
+      .overview-card:hover::before {
+        opacity: 1;
+      }
+
+      .overview-card-value {
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #10b981, #06d6a0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      .overview-card-label {
+        font-size: 12px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+      }
+
+      .session-card {
+        background: linear-gradient(135deg, rgba(30,41,59,0.7), rgba(15,23,42,0.5));
+        border: 1px solid rgba(148,163,184,0.15);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        animation: fadeInUp 0.6s ease backwards;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      }
+
+      .session-card:hover {
+        border-color: rgba(148,163,184,0.3);
+        box-shadow: 0 20px 50px rgba(16,185,129,0.15);
+        transform: translateY(-4px);
+      }
+
+      .session-header {
+        background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(99,102,241,0.1));
+        padding: 20px 24px;
+        border-bottom: 1px solid rgba(148,163,184,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .session-title {
+        color: #e2e8f0;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .session-duration {
+        color: #10b981;
+        font-size: 13px;
+        font-weight: 600;
+        background: rgba(16,185,129,0.1);
+        padding: 4px 12px;
+        border-radius: 6px;
+      }
+
+      .session-body {
+        padding: 24px;
+      }
+
+      .objectives-list {
+        margin-bottom: 24px;
+      }
+
+      .objectives-title {
+        color: #10b981;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+      }
+
+      .objectives-list ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .objectives-list li {
+        color: #cbd5e1;
+        font-size: 14px;
+        padding: 8px 0 8px 24px;
+        position: relative;
+        animation: slideIn 0.4s ease backwards;
+        transition: all 0.3s ease;
+        cursor: default;
+      }
+
+      .objectives-list li:hover {
+        color: #e2e8f0;
+        padding-left: 28px;
+      }
+
+      .objectives-list li:before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: #10b981;
+        font-weight: bold;
+        font-size: 16px;
+      }
+
+      .batches-section {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(148,163,184,0.1);
+      }
+
+      .batches-title {
+        color: #10b981;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+      }
+
+      .batch-item {
+        background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(99,102,241,0.05));
+        border: 1px solid rgba(148,163,184,0.1);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: fadeInUp 0.5s ease backwards;
+        transition: all 0.3s ease;
+      }
+
+      .batch-item:hover {
+        border-color: rgba(16,185,129,0.3);
+        background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(99,102,241,0.1));
+        box-shadow: 0 8px 20px rgba(16,185,129,0.15);
+        transform: translateX(4px);
+      }
+
+      .batch-time {
+        color: #cbd5e1;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .batch-capacity {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .enroll-btn {
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .enroll-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        translate: -100%;
+        transition: translate 0.6s;
+      }
+
+      .enroll-btn:hover::before {
+        translate: 100%;
+      }
+
+      .enroll-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(16,185,129,0.4);
+      }
+
+      .enroll-btn:active {
+        transform: translateY(-1px);
+      }
+
+      .modules-container {
+        background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.6));
+        border: 1px solid rgba(99,102,241,0.2);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 40px;
+        animation: fadeInUp 0.6s ease 0.2s backwards;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      }
+
+      .modules-title {
+        color: #e2e8f0;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .modules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+      }
+
+      .module-item {
+        background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.05));
+        border: 1px solid rgba(99,102,241,0.3);
+        border-radius: 12px;
+        padding: 20px;
+        animation: fadeInUp 0.5s ease backwards;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .module-item::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at top right, rgba(99,102,241,0.2), transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .module-item:hover {
+        border-color: #6366f1;
+        background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.1));
+        transform: translateY(-6px);
+        box-shadow: 0 12px 32px rgba(99,102,241,0.25);
+      }
+
+      .module-item:hover::before {
+        opacity: 1;
+      }
+
+      .module-name {
+        color: #cbd5e1;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .module-hours {
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .assessment-container {
+        background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.6));
+        border: 1px solid rgba(239,68,68,0.2);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 40px;
+        animation: fadeInUp 0.6s ease 0.3s backwards;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      }
+
+      .assessment-title {
+        color: #e2e8f0;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .assessment-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+      }
+
+      .assessment-item {
+        background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(236,76,153,0.05));
+        border: 1px solid rgba(239,68,68,0.3);
+        border-radius: 12px;
+        padding: 20px;
+        animation: fadeInUp 0.5s ease backwards;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-align: center;
+      }
+
+      .assessment-item:hover {
+        border-color: #ef4444;
+        background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(236,76,153,0.1));
+        transform: translateY(-6px);
+        box-shadow: 0 12px 32px rgba(239,68,68,0.25);
+      }
+
+      .assessment-name {
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+      }
+
+      .assessment-marks {
+        background: linear-gradient(135deg, #10b981, #06d6a0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 28px;
+        font-weight: 900;
+        margin-bottom: 8px;
+      }
+
+      .assessment-percentage {
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .resources-container {
+        background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.6));
+        border: 1px solid rgba(245,158,11,0.2);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 40px;
+        animation: fadeInUp 0.6s ease 0.4s backwards;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      }
+
+      .resources-title {
+        color: #e2e8f0;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .resources-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .resource-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: #cbd5e1;
+        font-size: 14px;
+        padding: 12px 16px;
+        background: rgba(15,23,42,0.4);
+        border-radius: 8px;
+        animation: slideIn 0.4s ease backwards;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .resource-item:hover {
+        background: rgba(245,158,11,0.15);
+        padding-left: 20px;
+        color: #f59e0b;
+      }
+
+      .resource-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(250,204,21,0.1));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f59e0b;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      .instructor-info {
+        background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(10,136,100,0.08));
+        border-left: 4px solid #10b981;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-top: 40px;
+        font-size: 14px;
+        animation: fadeInUp 0.6s ease 0.5s backwards;
+        box-shadow: 0 8px 20px rgba(16,185,129,0.15);
+      }
+
+      .instructor-label {
+        color: #94a3b8;
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .instructor-name {
+        color: #e2e8f0;
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+
+      .instructor-contact {
+        color: #94a3b8;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+    </style>
+  `;
+
+  document.body.appendChild(container);
+
+  // Render the default mode
+  renderBiochemistryMode(lab, defaultMode);
+}
+
+function renderBiochemistryMode(lab, mode) {
+  const modeData = lab.modes[mode];
+  const contentDiv = document.getElementById('biochemModeContent');
+  if (!contentDiv) return;
+
+  // Update button states
+  document.querySelectorAll('.mode-selector-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  document.querySelector(`.mode-selector-btn.${mode}`)?.classList.add('active');
+
+  let html = `
+    <!-- Overview -->
+    <div class="biochem-overview">
+      <div class="overview-grid">
+        <div class="overview-card" style="animation-delay: 0.2s;">
+          <div class="overview-card-value">${modeData.totalHours}</div>
+          <div class="overview-card-label">Total Hours</div>
+        </div>
+        <div class="overview-card" style="animation-delay: 0.3s;">
+          <div class="overview-card-value">${modeData.practical.hours}</div>
+          <div class="overview-card-label">Lab Hours</div>
+        </div>
+        <div class="overview-card" style="animation-delay: 0.4s;">
+          <div class="overview-card-value">${modeData.theory.hours}</div>
+          <div class="overview-card-label">Theory Hours</div>
+        </div>
+        <div class="overview-card" style="animation-delay: 0.5s;">
+          <div class="overview-card-value">${modeData.assessment.grandTotal}</div>
+          <div class="overview-card-label">Max Marks</div>
+        </div>
+      </div>
+      <p style="color: #cbd5e1; line-height: 1.6; font-size: 14px; margin: 0;">${modeData.description}</p>
+    </div>
+
+    <!-- Practical Sessions -->
+    <div style="animation: fadeInUp 0.6s ease 0.3s backwards;">
+      <h2 style="color: #e2e8f0; font-size: 24px; font-weight: 800; margin: 40px 0 24px 0; background: linear-gradient(135deg, #cbd5e1, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.5px; text-transform: uppercase; font-size: 13px; color: #10b981; font-weight: 700;">
+        ⚗️  PRACTICAL SESSIONS (${modeData.practical.hours} hours)
+      </h2>
+      <div style="margin-bottom: 40px;">
+  `;
+
+  // Render sessions
+  modeData.practical.sessions.forEach((session, idx) => {
+    html += `
+      <div class="session-card" style="animation-delay: ${0.3 + (idx * 0.1)}s;">
+        <div class="session-header">
+          <div class="session-title">Session ${session.number}: ${session.title}</div>
+          <div class="session-duration">⏱️ ${session.duration}</div>
+        </div>
+        <div class="session-body">
+          <div class="objectives-list">
+            <div class="objectives-title">🎯 Learning Objectives</div>
+            <ul>
+              ${session.objectives.map((obj, i) => `<li style="animation-delay: ${0.3 + (idx * 0.1) + (i * 0.05)}s;">${obj}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="batches-section">
+            <div class="batches-title">📅 Available Batches</div>
+            ${session.batches.map((batch, i) => `
+              <div class="batch-item" style="animation-delay: ${0.4 + (idx * 0.1) + (i * 0.05)}s;">
+                <div>
+                  <div class="batch-time">📅 ${batch.days} | 🕐 ${batch.time}</div>
+                  <div class="batch-capacity">${batch.enrolled || 0}/${batch.capacity} Students Enrolled</div>
+                </div>
+                <button class="enroll-btn" onclick="enrollBatch('${batch.id}', '${modeData.id}', '${session.title}')">Enroll</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+      </div>
+    </div>
+
+    <!-- Theory Modules -->
+    <div style="animation: fadeInUp 0.6s ease 0.4s backwards;">
+      <h2 style="color: #e2e8f0; font-size: 24px; font-weight: 800; margin: 40px 0 24px 0; background: linear-gradient(135deg, #cbd5e1, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.5px; text-transform: uppercase; font-size: 13px; color: #6366f1; font-weight: 700;">
+        📚 THEORY MODULES (${modeData.theory.hours} hours)
+      </h2>
+      <div class="modules-container">
+        <div class="modules-grid">
+          ${modeData.theory.modules.map((mod, idx) => `
+            <div class="module-item" style="animation-delay: ${0.5 + (idx * 0.1)}s;">
+              <div class="module-name">${mod.title}</div>
+              <div class="module-hours">📖 ${mod.hours}h</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Assessment
+  html += `
+    <div style="animation: fadeInUp 0.6s ease 0.5s backwards;">
+      <h2 style="color: #e2e8f0; font-size: 24px; font-weight: 800; margin: 40px 0 24px 0; background: linear-gradient(135deg, #cbd5e1, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.5px; text-transform: uppercase; font-size: 13px; color: #ef4444; font-weight: 700;">
+        🏆 ASSESSMENT CRITERIA
+      </h2>
+      <div class="assessment-container">
+        <div class="assessment-grid">
+  `;
+
+  // Add practical assessment items
+  let assessmentIdx = 0;
+  if (modeData.assessment.practical) {
+    Object.entries(modeData.assessment.practical).forEach(([key, value]) => {
+      if (key !== 'total') {
+        const displayName = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+        html += `
+          <div class="assessment-item" style="animation-delay: ${0.6 + (assessmentIdx * 0.08)}s;">
+            <div class="assessment-name">${displayName}</div>
+            <div class="assessment-marks">${value}</div>
+            <div class="assessment-percentage">${Math.round((value / modeData.assessment.grandTotal) * 100)}%</div>
+          </div>
+        `;
+        assessmentIdx++;
+      }
+    });
+  }
+
+  // Add theory assessment items
+  if (modeData.assessment.theory) {
+    Object.entries(modeData.assessment.theory).forEach(([key, value]) => {
+      if (key !== 'total') {
+        const displayName = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+        html += `
+          <div class="assessment-item" style="animation-delay: ${0.6 + (assessmentIdx * 0.08)}s;">
+            <div class="assessment-name">${displayName}</div>
+            <div class="assessment-marks">${value}</div>
+            <div class="assessment-percentage">${Math.round((value / modeData.assessment.grandTotal) * 100)}%</div>
+          </div>
+        `;
+        assessmentIdx++;
+      }
+    });
+  }
+
+  html += `
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Resources
+  html += `
+    <div style="animation: fadeInUp 0.6s ease 0.6s backwards;">
+      <h2 style="color: #e2e8f0; font-size: 24px; font-weight: 800; margin: 40px 0 24px 0; background: linear-gradient(135deg, #cbd5e1, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.5px; text-transform: uppercase; font-size: 13px; color: #f59e0b; font-weight: 700;">
+        📦 RESOURCES PROVIDED
+      </h2>
+      <div class="resources-container">
+        <div class="resources-list">
+          ${modeData.resources.map((resource, idx) => `
+            <div class="resource-item" style="animation-delay: ${0.7 + (idx * 0.1)}s;">
+              <div class="resource-icon">📄</div>
+              <span>${resource}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Instructor Info
+  html += `
+    <div class="instructor-info">
+      <div class="instructor-label">👨‍🏫 Lab Instructor & Support</div>
+      <div class="instructor-name">${lab.instructor}</div>
+      <div class="instructor-contact">📍 ${lab.location}<br>📧 ${lab.contact}</div>
+    </div>
+  `;
+
+  contentDiv.innerHTML = html;
+}
+
+// Switch between modes
+window.switchBiochemMode = function(mode) {
+  let lab = null;
+  for (const branch of Object.values(NLTSDP?.labs || {})) {
+    for (const yearLabs of Object.values(branch)) {
+      const found = yearLabs.find(l => l.id === 'bt-y1-1');
+      if (found) { lab = found; break; }
+    }
+    if (lab) break;
+  }
+  if (lab) renderBiochemistryMode(lab, mode);
+};
+
+// Enroll in batch function
+window.enrollBatch = function(batchId, mode, sessionTitle) {
+  const btn = event.target;
+  btn.style.background = '#64748b';
+  btn.disabled = true;
+  btn.textContent = 'Enrolled';
+  
+  localStorage.setItem('biochem_enrollment_' + batchId, JSON.stringify({
+    batchId: batchId,
+    mode: mode,
+    sessionTitle: sessionTitle,
+    enrollmentDate: new Date().toISOString()
+  }));
+
+  showToast('Success', `Enrolled in ${sessionTitle}!`, 'success');
+};
+
+// Complete Biochemistry Lab
+window.completebiochemLab = function(mode) {
+  // Close the interface
+  document.getElementById('biochemLabInterface')?.remove();
+
+  // Generate score based on mode
+  const scores = {
+    easy: { min: 85, max: 98 },
+    medium: { min: 72, max: 92 },
+    hard: { min: 62, max: 88 }
+  };
+
+  const range = scores[mode] || scores.easy;
+  const score = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+  const passed = score >= 70;
+  
+  // Show completion modal
+  showLabCompletionModal('bt-y1-1', mode, score, passed);
+};
+
+function showLabCompletionModal(labId, mode, score, passed) {
+  const modal = document.createElement('div');
+  modal.id = 'labCompletionModal';
+  modal.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+  `;
+
+  const statusColor = passed ? '#10b981' : '#f59e0b';
+  const statusText = passed ? '✓ PASSED' : '⚠ NEEDS IMPROVEMENT';
+  const certificateMsg = passed ? '🏆 You have earned a certificate!' : '📋 Complete again to earn certificate (70+ required)';
+
+  modal.innerHTML = `
+    <div style="
+      background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 20px;
+      padding: 48px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    ">
+      <div style="font-size: 60px; margin-bottom: 20px; animation: bounce 0.8s ease;">
+        ${passed ? '🎉' : '📚'}
+      </div>
+
+      <h2 style="font-size: 28px; color: #e2e8f0; margin-bottom: 16px; font-weight: 900;">
+        Lab Completed!
+      </h2>
+
+      <div style="
+        background: linear-gradient(135deg, ${passed ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}, transparent);
+        border: 1px solid ${statusColor};
+        border-radius: 12px;
+        padding: 24px;
+        margin: 24px 0;
+      ">
+        <div style="color: ${statusColor}; font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px;">
+          ${statusText}
+        </div>
+        <div style="
+          font-size: 56px;
+          font-weight: 900;
+          background: linear-gradient(135deg, ${statusColor}, ${statusColor}88);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          margin-bottom: 8px;
+        ">
+          ${score}/100
+        </div>
+        <div style="color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+          Final Score
+        </div>
+      </div>
+
+      <div style="
+        background: rgba(16,185,129,0.1);
+        border: 1px solid rgba(16,185,129,0.3);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 24px;
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.6;
+      ">
+        <div style="font-weight: 700; margin-bottom: 8px;">📅 Completion Details</div>
+        <div>Date: ${new Date().toLocaleDateString('en-IN')}</div>
+        <div>Mode: ${mode.charAt(0).toUpperCase() + mode.slice(1)}</div>
+        <div style="color: ${statusColor}; font-weight: 700; margin-top: 8px;">
+          ${certificateMsg}
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+        <button onclick="saveLabCompletion('bt-y1-1', '${mode}', ${score}); document.getElementById('labCompletionModal').remove();" 
+          style="
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+          "
+          onmouseover="this.style.transform = 'translateY(-3px)'; this.style.boxShadow = '0 12px 24px rgba(16,185,129,0.3)';"
+          onmouseout="this.style.transform = 'translateY(0)'; this.style.boxShadow = 'none';">
+          ✓ Save Results
+        </button>
+        <button onclick="document.getElementById('labCompletionModal').remove();"
+          style="
+            flex: 1;
+            padding: 14px;
+            background: rgba(30,41,59,0.6);
+            border: 1px solid rgba(148,163,184,0.2);
+            border-radius: 10px;
+            color: #cbd5e1;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+          "
+          onmouseover="this.style.borderColor = 'rgba(148,163,184,0.4)'; this.style.background = 'rgba(30,41,59,0.8)';"
+          onmouseout="this.style.borderColor = 'rgba(148,163,184,0.2)'; this.style.background = 'rgba(30,41,59,0.6)';">
+          Close
+        </button>
+      </div>
+
+      <div style="font-size: 12px; color: #94a3b8;">
+        Results have been recorded for your progress tracking
+      </div>
+    </div>
+
+    <style>
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes bounce {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+    </style>
+  `;
+
+  document.body.appendChild(modal);
+}
+
+window.saveLabCompletion = function(labId, mode, score) {
+  const passed = score >= 70;
+  
+  // Create completion record
+  const completion = {
+    labId: labId,
+    mode: mode,
+    score: score,
+    date: new Date().toLocaleDateString('en-IN'),
+    timestamp: new Date().toISOString(),
+    passed: passed,
+    certificateId: passed ? `CERT-${labId}-${mode}-${Date.now()}` : null
+  };
+
+  // Get current session
+  const s = getSession();
+  if (!s.completedLabs) s.completedLabs = [];
+  
+  // Check if lab already completed in this mode
+  const existingIdx = s.completedLabs.findIndex(l => l.labId === labId && l.mode === mode);
+  if (existingIdx >= 0) {
+    s.completedLabs[existingIdx] = completion;
+  } else {
+    s.completedLabs.push(completion);
+  }
+
+  // Update stats
+  const passedLabs = s.completedLabs.filter(l => l.passed).length;
+  s.stats.labsCompleted = passedLabs;
+  s.stats.labsPending = Math.max(0, 3 - s.completedLabs.length);
+  s.stats.overallScore = (s.completedLabs.reduce((sum, l) => sum + l.score, 0) / s.completedLabs.length).toFixed(1);
+  s.stats.certificates = passedLabs;
+  s.stats.labHours = (s.stats.labHours || 0) + (mode === 'easy' ? 14 : mode === 'medium' ? 18 : 22);
+  s.stats.dayStreak = (s.stats.dayStreak || 0) + 1;
+
+  // Save session
+  saveSession(s);
+  applyUserSession();
+
+  // Show success message
+  showToast('Lab Completed', `Your score of ${score}/100 has been recorded!`, 'success');
+
+  // Refresh dashboard if visible
+  renderLabs(currentYear, currentDiff);
+  renderProgress();
+  renderCertificates();
+};
 
 function showLabModal(lab, mode, modeData) {
   let existing = document.getElementById('labModal');
   if (existing) existing.remove();
+
+  // Handle both old and new data formats
+  const duration = modeData.duration || modeData.totalHours || 3;
+  const topics = modeData.topics || [];
+  const skills = modeData.skills || 'Lab Technique';
 
   const modal = document.createElement('div');
   modal.id = 'labModal';
@@ -355,18 +1553,18 @@ function showLabModal(lab, mode, modeData) {
         <div style="font-size:32px">${lab.icon}</div>
         <div>
           <h2 style="font-size:20px;font-weight:800">${lab.name}</h2>
-          <div><span class="badge badge-${mode}">${mode.charAt(0).toUpperCase() + mode.slice(1)} Mode</span> <span class="badge badge-yr">⏱️ ${modeData.duration || 3}h</span></div>
+          <div><span class="badge badge-${mode}">${mode.charAt(0).toUpperCase() + mode.slice(1)} Mode</span> <span class="badge badge-yr">⏱️ ${duration}h</span></div>
         </div>
       </div>
       <div style="background:var(--input-bg);border-radius:12px;padding:16px;margin-bottom:16px">
         <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--primary)">📋 Topics Covered</h4>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
-          ${(modeData.topics || ['Lab Introduction', 'Practical Exercises', 'Assessment']).map(t => `<span style="background:rgba(14,165,233,0.1);color:var(--primary);padding:4px 10px;border-radius:6px;font-size:12px">${t}</span>`).join('')}
+          ${(topics && topics.length > 0 ? topics : ['Lab Introduction', 'Practical Exercises', 'Assessment']).map(t => `<span style="background:rgba(14,165,233,0.1);color:var(--primary);padding:4px 10px;border-radius:6px;font-size:12px">${t}</span>`).join('')}
         </div>
       </div>
       <div style="background:var(--input-bg);border-radius:12px;padding:16px;margin-bottom:20px">
         <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;color:#10b981">🎯 Skills Gained</h4>
-        <div style="font-size:13px;color:var(--text-muted);line-height:1.8">${(modeData.skills || ['Practical Knowledge', 'Problem Solving', 'Lab Technique']).join(' • ')}</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.8">${(typeof skills === 'string' ? skills : (Array.isArray(skills) ? skills.join(' • ') : 'Practical Knowledge'))}</div>
       </div>
 
       <div style="background:linear-gradient(135deg,rgba(14,165,233,0.08),rgba(99,102,241,0.08));border:1px solid rgba(14,165,233,0.2);border-radius:12px;padding:16px;margin-bottom:20px">

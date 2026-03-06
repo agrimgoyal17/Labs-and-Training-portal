@@ -338,10 +338,276 @@ const NLTSDP = {
                 {
                     id: 'bt-y1-1', name: 'Basic Biochemistry Lab', icon: '🔬', semester: 1, branch: 'Biotechnology',
                     modes: {
-                        easy: { topics: ['Carbohydrate identification', 'Protein identification (Biuret, Ninhydrin)', 'Lipid identification', 'pH & buffer solutions'], duration: 14, skills: 'Basic biochemical tests' },
-                        medium: { topics: ['Enzyme kinetics', 'Protein estimation (Bradford)', 'Enzyme assays', 'Chromatography basics'], duration: 18, skills: 'Biochemical analysis' },
-                        hard: { topics: ['Enzyme purification', 'Kinetic modeling', 'Advanced separation', 'Protein structure analysis'], duration: 22, skills: 'Advanced biochemistry' }
-                    }, prerequisites: 'None', tags: ['Biochemistry', 'Enzymes', 'Proteins']
+                        easy: { 
+                            id: 'bio-easy',
+                            totalHours: 14,
+                            totalMarks: 40,
+                            skills: 'Basic biochemical tests',
+                            description: 'Practical only - 7 hours hands-on skills + 7 hours theory',
+                            practical: {
+                                hours: 7,
+                                sessions: 4,
+                                batchSize: 30,
+                                totalBatches: 1,
+                                sessions: [
+                                    {
+                                        number: 1,
+                                        title: 'Safety & Equipment',
+                                        duration: '2h',
+                                        objectives: ['Lab safety rules', 'Equipment identification', 'Pipette & burette usage', 'Emergency procedures'],
+                                        capacity: 30,
+                                        batches: [{ id: 'easy-s1-b1', days: 'Mon/Wed', time: '2-4 PM', capacity: 30, enrolled: 0 }]
+                                    },
+                                    {
+                                        number: 2,
+                                        title: 'Protein Tests',
+                                        duration: '1.5h',
+                                        objectives: ['Biuret test', 'Color identification', 'Observation recording'],
+                                        capacity: 30,
+                                        batches: [{ id: 'easy-s2-b1', days: 'Mon/Wed', time: '2-3:30 PM', capacity: 30, enrolled: 0 }]
+                                    },
+                                    {
+                                        number: 3,
+                                        title: 'Carbohydrate & Lipid Tests',
+                                        duration: '2h',
+                                        objectives: ['Fehling test', 'Iodine starch test', 'Sudan test', 'Result recording'],
+                                        capacity: 30,
+                                        batches: [{ id: 'easy-s3-b1', days: 'Tue/Thu', time: '2-4 PM', capacity: 30, enrolled: 0 }]
+                                    },
+                                    {
+                                        number: 4,
+                                        title: 'pH Measurement',
+                                        duration: '1.5h',
+                                        objectives: ['pH scale understanding', 'pH paper usage', 'Solution measurement', 'Values recording'],
+                                        capacity: 30,
+                                        batches: [{ id: 'easy-s4-b1', days: 'Tue/Thu', time: '2-3:30 PM', capacity: 30, enrolled: 0 }]
+                                    }
+                                ]
+                            },
+                            theory: {
+                                hours: 7,
+                                modules: 5,
+                                format: 'Self-paced (2-3 hours/week)',
+                                modules: [
+                                    { title: 'Biomolecule Basics', hours: 1.5 },
+                                    { title: 'Proteins', hours: 1.5 },
+                                    { title: 'Carbohydrates', hours: 1.5 },
+                                    { title: 'Lipids & Other Basics', hours: 1.5 },
+                                    { title: 'Concept Review', hours: 1 }
+                                ]
+                            },
+                            assessment: {
+                                practical: { safety: 10, execution: 15, observations: 10, report: 5, total: 40 },
+                                theory: { concepts: 20, notes: 15, quiz: 5, total: 40 },
+                                grandTotal: 40
+                            },
+                            resources: ['Safety Guidelines PDF', 'Equipment Basics Guide', 'Lab Report Template'],
+                            topics: ['Carbohydrate identification', 'Protein identification (Biuret)', 'Lipid identification', 'pH & buffer solutions']
+                        },
+                        medium: { 
+                            id: 'bio-medium',
+                            totalHours: 18,
+                            totalMarks: 80,
+                            skills: 'Biochemical analysis with understanding',
+                            description: 'Practical (9 hours) + Theory (9 hours)',
+                            practical: {
+                                hours: 9,
+                                sessions: 5,
+                                batchSize: 28,
+                                totalBatches: 2,
+                                sessions: [
+                                    {
+                                        number: 1,
+                                        title: 'Safety & Equipment (Advanced)',
+                                        duration: '2h',
+                                        objectives: ['Detailed safety', 'Equipment use', 'Measurement accuracy', 'Housekeeping'],
+                                        capacity: 28,
+                                        batches: [
+                                            { id: 'med-s1-b1', days: 'Mon/Wed', time: '2-4 PM', capacity: 28, enrolled: 0 },
+                                            { id: 'med-s1-b2', days: 'Tue/Thu', time: '2-4 PM', capacity: 28, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 2,
+                                        title: 'Protein Analysis',
+                                        duration: '2h',
+                                        objectives: ['Biuret test', 'Xanthoproteic test', 'Understanding chemistry', 'Quantitative estimation'],
+                                        capacity: 28,
+                                        batches: [
+                                            { id: 'med-s2-b1', days: 'Mon/Wed', time: '2-4 PM', capacity: 28, enrolled: 0 },
+                                            { id: 'med-s2-b2', days: 'Tue/Thu', time: '2-4 PM', capacity: 28, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 3,
+                                        title: 'Carbohydrate Analysis',
+                                        duration: '2h',
+                                        objectives: ['Fehling test', 'Iodine test', 'Molisch test', 'Quantitative measurement'],
+                                        capacity: 28,
+                                        batches: [
+                                            { id: 'med-s3-b1', days: 'Mon/Wed', time: '2-4 PM', capacity: 28, enrolled: 0 },
+                                            { id: 'med-s3-b2', days: 'Tue/Thu', time: '2-4 PM', capacity: 28, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 4,
+                                        title: 'Lipid Tests',
+                                        duration: '1.5h',
+                                        objectives: ['Sudan staining', 'Grease spot test', 'Emulsion test', 'Identify unknowns'],
+                                        capacity: 28,
+                                        batches: [
+                                            { id: 'med-s4-b1', days: 'Mon/Wed', time: '4-5:30 PM', capacity: 28, enrolled: 0 },
+                                            { id: 'med-s4-b2', days: 'Tue/Thu', time: '4-5:30 PM', capacity: 28, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 5,
+                                        title: 'pH & Osmosis',
+                                        duration: '1.5h',
+                                        objectives: ['pH meter usage', 'Osmosis observation', 'Water movement', 'Cellular biology'],
+                                        capacity: 28,
+                                        batches: [
+                                            { id: 'med-s5-b1', days: 'Mon/Wed', time: '4-5:30 PM', capacity: 28, enrolled: 0 },
+                                            { id: 'med-s5-b2', days: 'Tue/Thu', time: '4-5:30 PM', capacity: 28, enrolled: 0 }
+                                        ]
+                                    }
+                                ]
+                            },
+                            theory: {
+                                hours: 9,
+                                modules: 6,
+                                format: 'Self-paced (3 hours/week for 3 weeks)',
+                                modules: [
+                                    { title: 'Biomolecule Foundations', hours: 1 },
+                                    { title: 'Proteins - Detailed', hours: 2 },
+                                    { title: 'Carbohydrates - Detailed', hours: 2 },
+                                    { title: 'Lipids & Nucleic Acids', hours: 2 },
+                                    { title: 'Cellular Chemistry', hours: 1.5 },
+                                    { title: 'Practice Problems & Review', hours: 0.5 }
+                                ]
+                            },
+                            assessment: {
+                                practical: { performance: 20, observations: 20, report: 25, understanding: 15, total: 80 },
+                                theory: { concepts: 40, problems: 32, test: 8, total: 80 },
+                                grandTotal: 80
+                            },
+                            resources: ['Biochemistry Notes 100+ pages', 'Practice Problems', 'Mechanism Diagrams', 'Video Transcripts'],
+                            topics: ['Enzyme kinetics', 'Protein estimation (Bradford)', 'Enzyme assays', 'Chromatography basics']
+                        },
+                        hard: { 
+                            id: 'bio-hard',
+                            totalHours: 22,
+                            totalMarks: 100,
+                            skills: 'Advanced biochemistry research-level',
+                            description: 'Practical (11 hours) + Theory (11 hours)',
+                            practical: {
+                                hours: 11,
+                                sessions: 6,
+                                batchSize: 25,
+                                totalBatches: 3,
+                                sessions: [
+                                    {
+                                        number: 1,
+                                        title: 'Advanced Safety & Techniques',
+                                        duration: '2h',
+                                        objectives: ['Emergency procedures', 'Precision measurement', 'Advanced operations', 'Troubleshooting'],
+                                        capacity: 25,
+                                        batches: [
+                                            { id: 'hard-s1-b1', days: 'Mon/Wed', time: '2-4 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s1-b2', days: 'Tue/Thu', time: '2-4 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s1-b3', days: 'Fri', time: '2-4 PM', capacity: 25, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 2,
+                                        title: 'Protein Analysis - Quantitative',
+                                        duration: '2h',
+                                        objectives: ['Standard curves', 'Absorbance measurement', 'Calculations', 'Statistical analysis'],
+                                        capacity: 25,
+                                        batches: [
+                                            { id: 'hard-s2-b1', days: 'Mon/Wed', time: '2-4 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s2-b2', days: 'Tue/Thu', time: '2-4 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s2-b3', days: 'Fri', time: '2-4 PM', capacity: 25, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 3,
+                                        title: 'Carbohydrate Analysis - Advanced',
+                                        duration: '2h',
+                                        objectives: ['Multiple methods', 'Chromatography', 'Data analysis', 'Method comparison'],
+                                        capacity: 25,
+                                        batches: [
+                                            { id: 'hard-s3-b1', days: 'Mon/Wed', time: '4-6 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s3-b2', days: 'Tue/Thu', time: '4-6 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s3-b3', days: 'Fri', time: '4-6 PM', capacity: 25, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 4,
+                                        title: 'Lipid Extraction & Quantification',
+                                        duration: '2h',
+                                        objectives: ['Advanced extraction', 'Quantification', 'Calculations', 'Safety procedures'],
+                                        capacity: 25,
+                                        batches: [
+                                            { id: 'hard-s4-b1', days: 'Mon/Wed', time: '4-6 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s4-b2', days: 'Tue/Thu', time: '4-6 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s4-b3', days: 'Fri', time: '4-6 PM', capacity: 25, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 5,
+                                        title: 'pH Analysis & Osmosis',
+                                        duration: '2h',
+                                        objectives: ['Buffer capacity', 'pH calibration', 'Osmotic pressure', 'Calculations'],
+                                        capacity: 25,
+                                        batches: [
+                                            { id: 'hard-s5-b1', days: 'Mon/Wed', time: '6-8 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s5-b2', days: 'Tue/Thu', time: '6-8 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s5-b3', days: 'Fri', time: '6-8 PM', capacity: 25, enrolled: 0 }
+                                        ]
+                                    },
+                                    {
+                                        number: 6,
+                                        title: 'Enzyme Basics & Design',
+                                        duration: '1h',
+                                        objectives: ['Enzyme kinetics', 'Activity measurement', 'Experiment design', 'Problem solving'],
+                                        capacity: 25,
+                                        batches: [
+                                            { id: 'hard-s6-b1', days: 'Mon', time: '8-9 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s6-b2', days: 'Wed', time: '8-9 PM', capacity: 25, enrolled: 0 },
+                                            { id: 'hard-s6-b3', days: 'Fri', time: '8-9 PM', capacity: 25, enrolled: 0 }
+                                        ]
+                                    }
+                                ]
+                            },
+                            theory: {
+                                hours: 11,
+                                modules: 7,
+                                format: 'Self-paced (3 hours/week for 4 weeks)',
+                                modules: [
+                                    { title: 'Molecular Biochemistry Foundations', hours: 1.5 },
+                                    { title: 'Protein Biochemistry - Advanced', hours: 2.5 },
+                                    { title: 'Carbohydrate Chemistry - Advanced', hours: 2.5 },
+                                    { title: 'Lipid & Nucleic Acid Chemistry', hours: 2.5 },
+                                    { title: 'Enzyme Kinetics & Catalysis', hours: 1.5 },
+                                    { title: 'Metabolic Pathways & Regulation', hours: 1 },
+                                    { title: 'Advanced Applications & Research', hours: 0.5 }
+                                ]
+                            },
+                            assessment: {
+                                practical: { excellence: 20, data: 25, report: 30, thinking: 15, presentation: 10, total: 100 },
+                                theory: { concepts: 50, problems: 33, comprehensive: 17, total: 100 },
+                                grandTotal: 100
+                            },
+                            resources: ['Advanced Notes 150+ pages', 'Research Papers', 'Advanced Problems 100+', 'Mechanisms & Applications'],
+                            topics: ['Enzyme purification', 'Kinetic modeling', 'Advanced separation', 'Protein structure analysis']
+                        }
+                    }, 
+                    prerequisites: 'None', 
+                    tags: ['Biochemistry', 'Enzymes', 'Proteins'],
+                    instructor: 'Dr. Rajesh Kumar',
+                    location: 'Lab Block A (Rooms 101-104)',
+                    contact: 'biochem@nltsdp.edu.in'
                 },
                 {
                     id: 'bt-y1-2', name: 'Microbiology Lab-I', icon: '🦠', semester: 2, branch: 'Biotechnology',
